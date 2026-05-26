@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarDoc &mdash; Operations Analytics Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+.site-nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid #E2E8F0;font-family:'Inter',system-ui,sans-serif}
+.site-nav-inner{max-width:1400px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.site-brand{display:flex;align-items:center;gap:.55rem;text-decoration:none;color:#0A2540;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;letter-spacing:-.01em}
+.site-brand-mark{width:20px;height:20px;background:#0A2540;position:relative;flex-shrink:0}
+.site-brand-mark::before{content:"";position:absolute;top:0;right:0;width:10px;height:10px;background:#00BFA6}
+.site-brand-mark::after{content:"";position:absolute;bottom:0;left:0;width:10px;height:10px;background:#00BFA6}
+.site-nav-links{display:flex;align-items:center;gap:1.5rem;flex:1;justify-content:center}
+.site-nav-links a{color:#334155;text-decoration:none;font-size:.84rem;font-weight:500;position:relative;padding:.2rem 0}
+.site-nav-links a:hover{color:#0A2540}
+.site-nav-links a.is-active{color:#0A2540;font-weight:600}
+.site-nav-links a.is-active::after{content:"";position:absolute;bottom:-.55rem;left:0;right:0;height:2px;background:#00BFA6}
+.site-nav-cta{display:inline-flex;align-items:center;gap:.4rem;background:#0A2540;color:#fff;padding:.5rem .95rem;border-radius:6px;text-decoration:none;font-size:.8rem;font-weight:600;font-family:'Space Grotesk',sans-serif}
+.site-nav-cta:hover{background:#00BFA6}
+.site-nav-cta svg{width:13px;height:13px}
+@media(max-width:760px){.site-nav-links{display:none}}
+
+:root{
+  --bg:#F0F4F8;--card:#FFFFFF;--border:#E2E8F0;
+  --text:#1A202C;--muted:#718096;
+  --accent:#0D9488;--accent-dk:#0F766E;
+  --good:#059669;--good-bg:#ECFDF5;--good-bdr:#6EE7B7;
+  --warn:#D97706;--warn-bg:#FFFBEB;--warn-bdr:#FCD34D;
+  --bad:#DC2626; --bad-bg:#FEF2F2; --bad-bdr:#FCA5A5;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+
+/* Header */
+.hdr{background:var(--accent);color:#fff;padding:1.5rem 2rem}
+.hdr-inner{max-width:960px;margin:0 auto}
+.hdr h1{font-size:1.7rem;font-weight:700;letter-spacing:-.01em;margin-bottom:.25rem}
+.hdr .sub{font-size:.9rem;opacity:.9}
+.hdr .meta{margin-top:.75rem;font-size:.78rem;opacity:.85;display:flex;gap:1.5rem;flex-wrap:wrap}
+
+/* Layout */
+.wrap{max-width:960px;margin:0 auto;padding:2rem 1.5rem 3rem}
+section{background:var(--card);border-radius:var(--radius);padding:1.75rem 2rem;margin-bottom:1.25rem;box-shadow:var(--shadow)}
+section h2{font-size:1.15rem;font-weight:700;color:var(--accent-dk);padding-bottom:.55rem;border-bottom:2px solid #E6FFFA;margin-bottom:1rem;letter-spacing:-.01em}
+section h3{font-size:.95rem;font-weight:700;color:var(--text);margin:1.1rem 0 .5rem}
+section p{margin-bottom:.75rem}
+section ul,section ol{padding-left:1.4rem;margin-bottom:.85rem}
+section li{margin-bottom:.4rem}
+strong{color:var(--text)}
+em{color:var(--muted);font-style:normal}
+
+/* KPI Tiles for headline numbers */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;margin:1rem 0}
+.kpi{background:#F8FAFC;border-radius:8px;padding:.85rem 1rem;border-left:3px solid var(--accent)}
+.kpi .lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.2rem}
+.kpi .val{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .sub{font-size:.72rem;color:var(--muted);margin-top:.15rem}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:.86rem;margin:.5rem 0 1rem}
+th{background:#F8FAFC;text-align:left;padding:.6rem .75rem;font-weight:600;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;border-bottom:1px solid var(--border)}
+td{padding:.55rem .75rem;border-bottom:1px solid #F1F5F9;font-variant-numeric:tabular-nums;vertical-align:top}
+tr:hover td{background:#FAFBFC}
+td.num{text-align:right;font-weight:600}
+
+/* Findings cards */
+.findings{display:flex;flex-direction:column;gap:.7rem;margin:.75rem 0}
+.find{border-radius:8px;padding:.9rem 1.1rem;border-left:3px solid;background:#F8FAFC}
+.find.red{border-color:var(--bad);background:var(--bad-bg)}
+.find.amber{border-color:var(--warn);background:var(--warn-bg)}
+.find.good{border-color:var(--good);background:var(--good-bg)}
+.find .ft{font-weight:700;font-size:.92rem;margin-bottom:.25rem}
+.find .fb{font-size:.85rem;color:var(--text)}
+
+/* Recs */
+.rec{padding:.8rem 1rem;background:#F8FAFC;border-radius:8px;margin-bottom:.6rem;border-left:3px solid var(--accent)}
+.rec .rn{display:inline-block;background:var(--accent);color:#fff;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:.75rem;font-weight:700;margin-right:.5rem;vertical-align:middle}
+.rec .rt{font-weight:700;font-size:.92rem;display:inline}
+.rec .rd{font-size:.85rem;color:var(--muted);margin-top:.3rem;margin-left:1.85rem}
+
+/* Code-style path */
+code{background:#F1F5F9;padding:.1rem .35rem;border-radius:3px;font-family:"SF Mono",Consolas,monospace;font-size:.82rem;color:#334155}
+
+/* Footer */
+.ft-end{text-align:center;padding:1.5rem;font-size:.75rem;color:var(--muted);border-top:1px solid var(--border);margin-top:.5rem}
+
+/* Print friendliness */
+@media print{
+  body{background:#fff}
+  section{box-shadow:none;border:1px solid var(--border);page-break-inside:avoid}
+  .hdr{background:#fff;color:var(--text);border-bottom:3px solid var(--accent)}
+}
+@media(max-width:700px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .hdr h1{font-size:1.3rem}
+}
+.synth-banner{background:#FEF3C7;color:#92400E;text-align:center;padding:.45rem 1rem;font-size:.72rem;border-bottom:1px solid #FCD34D}
+.synth-banner strong{color:#78350F}
+.synth-banner a{color:#78350F;text-decoration:underline}
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav-inner">
+    <a class="site-brand" href="../index.html"><span class="site-brand-mark"></span>The DarDoc Brief</a>
+    <div class="site-nav-links">
+      <a href="../index.html">Overview</a>
+      <a href="ceo_dashboard.html">CEO Dashboard</a>
+      <a href="dardoc_report.html">Analyst Report</a>
+      <a href="case_study.html" class="is-active">Case Study</a>
+    </div>
+    <a class="site-nav-cta" href="https://github.com/SUWAANsilveroak/dardoc-brief" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.9.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.69-3.87-1.54-3.87-1.54-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.25 3.34.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .3.21.66.79.55 4.57-1.52 7.86-5.83 7.86-10.9C23.5 5.65 18.35.5 12 .5Z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+<div class="synth-banner"><strong>Portfolio simulation:</strong> figures are produced from synthetic data modelled on DarDoc&rsquo;s operating context.</div>
+
+<div class="hdr">
+  <div class="hdr-inner">
+    <h1>DarDoc &mdash; Operations Analytics Case Study</h1>
+    <div class="sub">UAE Healthtech Marketplace &nbsp;|&nbsp; Home Nursing &amp; Allied Health</div>
+    <div class="meta">
+      <span>Author: <strong>Shubham Damai</strong></span>
+      <span>Period: <strong>May 2025 &ndash; Apr 2026</strong></span>
+      <span>Issued: <strong>May 2026</strong></span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<section>
+  <h2>1. Executive Summary</h2>
+  <p>DarDoc is a UAE-based home healthcare marketplace matching qualified nurses to bookings across Dubai, Abu Dhabi, and Sharjah. This engagement built the operations analytics stack from the ground up &mdash; synthetic data generation, ETL, allocation analysis, forecasting, churn modelling, and an executive dashboard &mdash; to give the founding team an evidence-based view of marketplace health.</p>
+
+  <h3>Headline numbers (12 months)</h3>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="lbl">Bookings processed</div><div class="val">12,282</div><div class="sub">12-month window</div></div>
+    <div class="kpi"><div class="lbl">Completed revenue</div><div class="val">AED 3.31M</div><div class="sub">Dubai 61% &middot; AD 24% &middot; SHJ 14%</div></div>
+    <div class="kpi"><div class="lbl">Completion rate</div><div class="val">68%</div><div class="sub">Target 70%</div></div>
+    <div class="kpi"><div class="lbl">Active nurses</div><div class="val">169</div><div class="sub">Avg utilisation 30.4%</div></div>
+    <div class="kpi"><div class="lbl">Customers</div><div class="val">2,000</div><div class="sub">844 repeat &middot; AED 2,685 LTV</div></div>
+    <div class="kpi"><div class="lbl">Cancellation rate</div><div class="val">16%</div><div class="sub">SHJ 18.1% vs DXB 15.7%</div></div>
+  </div>
+
+  <h3>Three findings that move the needle</h3>
+  <div class="findings">
+    <div class="find red">
+      <div class="ft">1. One acute supply gap &mdash; Sharjah Physiotherapy</div>
+      <div class="fb">Running at <strong>16 bookings/nurse/month</strong> against a healthy threshold of 12. A single redeployment from Dubai&rsquo;s Physiotherapy surplus (14 nurses, 4.5 bookings each) closes the gap with zero hiring cost.</div>
+    </div>
+    <div class="find amber">
+      <div class="ft">2. AED 153K/month of revenue is at churn risk</div>
+      <div class="fb"><strong>563 customers (28.4%)</strong> score as high-risk on an RFM model. <strong>AED 424K</strong> of lifetime value sits on that segment.</div>
+    </div>
+    <div class="find good">
+      <div class="ft">3. 18 Critical Care nurses have no matching service</div>
+      <div class="fb">This is a <strong>portfolio gap, not a staffing problem</strong>. Launching &ldquo;Critical Care Home Visit&rdquo; converts an idle cost centre into a revenue line.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Business Context</h2>
+  <p>DarDoc operates a two-sided marketplace:</p>
+  <ul>
+    <li><strong>Supply side:</strong> ~200 nurses across 5 specializations (General Nursing, Critical Care, Pediatric, Elderly Care, Physiotherapy), with documented experience and emirate of residence.</li>
+    <li><strong>Demand side:</strong> ~2,000 customers booking 10 home-visit services (vaccinations, IV therapy, post-surgical care, etc.) across 3 emirates with a Dubai-heavy mix (60% Dubai, 25% Abu Dhabi, 15% Sharjah).</li>
+    <li><strong>Seasonality:</strong> Ramadan (Mar 2026) suppresses non-urgent bookings; winter (Dec&ndash;Feb) peaks; summer (Jun&ndash;Aug) dips ~3%.</li>
+  </ul>
+  <p>The founding team needed a single operations view answering four questions:</p>
+  <ol>
+    <li>Is the marketplace growing? (revenue, retention)</li>
+    <li>Are we matching supply to demand? (allocation gaps)</li>
+    <li>Where will demand be in 90 days? (forecasting)</li>
+    <li>Who is about to churn, and what is the revenue at stake? (RFM)</li>
+  </ol>
+</section>
+
+<section>
+  <h2>3. Methodology</h2>
+  <p>Six-phase build, each phase delivering a working artifact before the next started.</p>
+  <table>
+    <thead><tr><th>Phase</th><th>Deliverable</th><th>Tech</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>DB connectivity, schema, env scaffolding</td><td>PostgreSQL 18.3, SQLAlchemy 2.0</td></tr>
+      <tr><td>1</td><td>Synthetic data generation (12,282 bookings)</td><td>Faker + NumPy (seed=42)</td></tr>
+      <tr><td>2</td><td>8 analytics SQL views + 5 CSV extracts</td><td><code>CREATE OR REPLACE VIEW</code></td></tr>
+      <tr><td>3</td><td>Allocation rules &mdash; 7 demand/supply views, rule engine</td><td>SQL + Python</td></tr>
+      <tr><td>4</td><td>Forecasting (seasonal-linear), Churn (RFM), Supply projection</td><td>numpy.polyfit, pandas</td></tr>
+      <tr><td>5</td><td>CEO dashboard (single-file HTML) + analyst report</td><td>Chart.js 4.4</td></tr>
+      <tr><td>6</td><td>Case study (this document)</td><td>Markdown + HTML</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Reproducibility:</strong> Every phase is driven by a numbered orchestrator (<code>scripts/0N_*.py</code>) that idempotently builds its SQL views, runs its models, and writes outputs to <code>data/processed/</code>. Re-running any phase regenerates artifacts deterministically (seed=42 fixed).</p>
+</section>
+
+<section>
+  <h2>4. Key Findings</h2>
+
+  <h3>4.1 Revenue &amp; demand</h3>
+  <ul>
+    <li><strong>AED 3.31M completed revenue</strong> over 12 months &mdash; Dubai AED 2.03M (61%), Abu Dhabi AED 807K (24%), Sharjah AED 473K (14%).</li>
+    <li><strong>Dec 2025 peak in Dubai: AED 206K</strong> &mdash; confirms winter seasonal lift built into the model.</li>
+    <li><strong>Top nurse:</strong> Connor West (Critical Care, Dubai) &mdash; AED 53K lifetime revenue. Revenue concentrates on a top-10 cohort; capacity is uneven.</li>
+  </ul>
+
+  <h3>4.2 Capacity &amp; allocation</h3>
+  <ul>
+    <li><strong>Average nurse utilization: 30.4%</strong> against a 35% target. The marketplace has headroom &mdash; the problem is matching, not headcount.</li>
+    <li><strong>9 low-utilization nurses (&lt;20%)</strong> across Dubai/Abu Dhabi/Sharjah are the redeployment pool.</li>
+    <li><strong>1 DEFICIT slot:</strong> Sharjah Physiotherapy (16 bookings/nurse/month against a 12 threshold). Action: redeploy 1 nurse from Dubai Physiotherapy surplus.</li>
+    <li><strong>18 NO_DEMAND nurses:</strong> all Critical Care, all 3 emirates. No service in the catalog maps to this specialization &mdash; portfolio gap, not staffing gap.</li>
+    <li><strong>Pediatric severely oversupplied:</strong> 0.4&ndash;0.5 bookings/nurse/month. Demand mix gives Pediatric only 2% weight.</li>
+  </ul>
+
+  <h3>4.3 Customer retention</h3>
+  <ul>
+    <li><strong>Customer segments:</strong> 844 repeat (avg LTV AED 2,685) | 1,044 occasional | 95 one-time | 17 no-booking.</li>
+    <li><strong>RFM scoring</strong> (recency &times; frequency &times; monetary, 1&ndash;5 each):
+      <ul>
+        <li>Low Risk: 35.7%</li>
+        <li>Medium Risk: 36.0%</li>
+        <li>High Risk: 28.4% &mdash; <strong>563 customers, AED 424K LTV, AED 153K/month run-rate</strong></li>
+      </ul>
+    </li>
+    <li><strong>May-2025 cohort</strong> (n=643) retention stabilises at 35&ndash;40% from month 1 &mdash; typical home-care drop-off, no acute leak.</li>
+    <li><strong>Geographic cancellation gap:</strong> Sharjah 18.1% vs Dubai 15.7% &mdash; small but persistent, worth a service-quality audit.</li>
+  </ul>
+
+  <h3>4.4 Forecasting &amp; supply</h3>
+  <ul>
+    <li><strong>Q2 2026 revenue forecast: AED 745K</strong> (3 months) using OLS linear trend + multiplicative seasonal index per calendar month.</li>
+    <li><strong>Summer dip: &minus;2.9%</strong> vs current AED 256K/month run rate &mdash; driven by seasonal index, not trend deterioration.</li>
+    <li><strong>Nurse supply projection:</strong> 169 active &rarr; ~161 in 3 months. Only 1 high-risk and 25 medium-risk nurses flagged for attrition. Supply is stable; no shock expected through the forecast period.</li>
+  </ul>
+
+  <h3>4.5 Operational quality</h3>
+  <ul>
+    <li><strong>Best day of week:</strong> Tuesday (70.4% completion, 4.6% no-show).</li>
+    <li><strong>Worst no-show day:</strong> Wednesday (6.7% no-show).</li>
+    <li><strong>Time slots essentially equal</strong> on completion (~68%); evening has a marginally higher no-show rate (6.3% vs 5.5%).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>5. Recommendations</h2>
+  <p>Ranked by expected impact, lowest cost first.</p>
+
+  <div class="rec">
+    <span class="rn">1</span><span class="rt">Redeploy 1 Physiotherapy nurse Dubai &rarr; Sharjah.</span>
+    <div class="rd"><strong>Cost:</strong> zero hiring spend. <strong>Impact:</strong> closes the only DEFICIT slot; lifts Sharjah Physio utilisation from oversaturated to balanced.</div>
+  </div>
+  <div class="rec">
+    <span class="rn">2</span><span class="rt">Launch &ldquo;Critical Care Home Visit&rdquo; service.</span>
+    <div class="rd"><strong>Cost:</strong> marketing + pricing work, no hiring. <strong>Impact:</strong> converts ~9% of the fleet from substitute-General-Nursing into a premium revenue line.</div>
+  </div>
+  <div class="rec">
+    <span class="rn">3</span><span class="rt">Build a high-risk-churn save campaign.</span>
+    <div class="rd"><strong>Target:</strong> 563 RFM High Risk customers (AED 153K/month run-rate). <strong>Impact:</strong> if we save 20% of that cohort, &asymp; AED 30K/month preserved.</div>
+  </div>
+  <div class="rec">
+    <span class="rn">4</span><span class="rt">Reduce Pediatric headcount or cross-train.</span>
+    <div class="rd"><strong>Cost:</strong> re-skilling spend. <strong>Impact:</strong> 0.4&ndash;0.5 bookings/nurse/month is unsustainable; frees capacity for General Nursing peak demand.</div>
+  </div>
+  <div class="rec">
+    <span class="rn">5</span><span class="rt">Service-quality audit in Sharjah.</span>
+    <div class="rd"><strong>Target:</strong> close the 2.4-point cancellation gap vs Dubai. <strong>Impact:</strong> recovers ~AED 12K/month in cancelled-then-lost bookings.</div>
+  </div>
+</section>
+
+<section>
+  <h2>6. Business Impact (annualised, conservative)</h2>
+  <table>
+    <thead><tr><th>Lever</th><th class="num">AED / year</th></tr></thead>
+    <tbody>
+      <tr><td>New Critical Care service line (18 nurses &times; ~50% util &times; AED 250 &times; 12mo)</td><td class="num">~270,000</td></tr>
+      <tr><td>Churn save campaign (20% retention of AED 153K/mo high-risk)</td><td class="num">~367,000</td></tr>
+      <tr><td>Sharjah service-quality recovery</td><td class="num">~144,000</td></tr>
+      <tr><td><strong>Total upside</strong></td><td class="num"><strong>&asymp; 780,000</strong></td></tr>
+    </tbody>
+  </table>
+  <p>Versus AED 3.31M baseline = <strong>~24% revenue uplift</strong> from re-allocation and retention, before any new acquisition spend.</p>
+</section>
+
+<section>
+  <h2>7. Technical Stack</h2>
+  <ul>
+    <li><strong>Database:</strong> PostgreSQL 18.3, <code>dardoc_ops</code> schema, <code>search_path</code>-pinned engine.</li>
+    <li><strong>ORM:</strong> SQLAlchemy 2.0 (<code>Session</code>, <code>select()</code>, <code>text()</code> for raw SQL).</li>
+    <li><strong>Data generation:</strong> Faker + NumPy (deterministic seed=42), UAE-specific constants.</li>
+    <li><strong>Analytics:</strong> Pure SQL views (<code>CREATE OR REPLACE VIEW</code>); Python orchestrators run via <code>sql_runner.py</code>.</li>
+    <li><strong>Forecasting:</strong> <code>numpy.polyfit</code> (degree 1) trend + multiplicative seasonal index per calendar month. No statsmodels/scikit-learn dependency.</li>
+    <li><strong>Churn:</strong> Rule-based RFM with <code>pd.cut</code> binning; lapsed-loyalist override.</li>
+    <li><strong>Dashboards:</strong> Single-file HTML + Chart.js 4.4 via CDN. Zero build step.</li>
+  </ul>
+  <p><strong>Design principles applied:</strong> CEO-tier framing (headline numbers first, takeaway titles, 5&ndash;7 KPIs per view); single-file HTML dashboard pattern (no build step, opens in any browser, fully portable).</p>
+</section>
+
+<section>
+  <h2>8. Deliverables</h2>
+  <table>
+    <thead><tr><th>Artifact</th><th>Path</th></tr></thead>
+    <tbody>
+      <tr><td>Schema + tables</td><td><code>scripts/sql/00_init_schema.sql</code>, <code>01_create_tables.sql</code></td></tr>
+      <tr><td>Analytics views (8)</td><td><code>scripts/sql/02_analytics_views.sql</code></td></tr>
+      <tr><td>Allocation views (7)</td><td><code>scripts/sql/03_allocation_analysis.sql</code></td></tr>
+      <tr><td>Forecasting views (3)</td><td><code>scripts/sql/04_forecasting_views.sql</code></td></tr>
+      <tr><td>Models</td><td><code>src/models/demand_forecast.py</code>, <code>churn_model.py</code>, <code>nurse_supply.py</code></td></tr>
+      <tr><td>Allocation recommendations</td><td><code>data/processed/allocation_recommendations.txt</code></td></tr>
+      <tr><td>CSV extracts</td><td><code>data/processed/*.csv</code> (12 files)</td></tr>
+      <tr><td><strong>Analyst report (10 charts)</strong></td><td><code>dashboards/dardoc_report.html</code></td></tr>
+      <tr><td><strong>CEO dashboard (7 KPIs + alerts)</strong></td><td><code>dashboards/ceo_dashboard.html</code></td></tr>
+      <tr><td>Case study (this document)</td><td><code>docs/case_study.md</code>, <code>dashboards/case_study.html</code></td></tr>
+      <tr><td>Phase log</td><td><code>docs/phase_log.md</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>9. Limitations &amp; Next Steps</h2>
+  <ul>
+    <li><strong>Synthetic data:</strong> Findings are illustrative of the analytics stack, not real DarDoc operations. Numbers are deterministic given seed=42.</li>
+    <li><strong>Forecast horizon:</strong> 3 months is supported. Beyond that, linear trend breaks down &mdash; would need a saturation term or Prophet/ETS.</li>
+    <li><strong>No price elasticity modelling yet</strong> &mdash; cancellation drivers treated as exogenous.</li>
+    <li><strong>No geospatial routing</strong> &mdash; assignment is emirate-level, not address-level.</li>
+  </ul>
+  <h3>Next-quarter roadmap candidates</h3>
+  <ol>
+    <li>Price elasticity on Pediatric services (oversupplied; test &minus;10% pricing to shift demand mix).</li>
+    <li>Daily nurse roster optimisation (currently monthly-aggregate view).</li>
+    <li>NPS / satisfaction overlay on the cancellation analysis.</li>
+  </ol>
+</section>
+
+<div class="ft-end">
+  DarDoc Operations Analytics &middot; Case study issued May 2026 &middot; All numbers deterministic from seed=42 synthetic data
+</div>
+
+</div>
+</body>
+</html>

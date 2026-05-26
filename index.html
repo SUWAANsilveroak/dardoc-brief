@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The DarDoc Operations Brief &mdash; Shubham Damai</title>
+<meta name="description" content="An independent, four-week analytics deep-dive into DarDoc's marketplace economics. Built solo, end-to-end, on synthetic data modelled on DarDoc's operations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* === DARDOC PALETTE === */
+:root{
+  --navy:#0A2540;        /* DarDoc primary deep navy */
+  --navy-2:#143256;      /* slightly lighter navy for layering */
+  --navy-3:#1E4470;      /* mid navy */
+  --teal:#00BFA6;        /* DarDoc accent teal */
+  --teal-2:#00A893;      /* deeper teal */
+  --teal-lt:#E6FAF6;     /* mint wash */
+  --ink:#0F172A;         /* body */
+  --ink-2:#334155;       /* secondary text */
+  --ink-3:#64748B;       /* muted */
+  --line:#E2E8F0;
+  --paper:#FFFFFF;
+  --paper-2:#FAFAFA;
+  --paper-3:#F4F4F5;
+  --warm:#FEF7ED;        /* warm accent block */
+  --warm-2:#FED7AA;
+  --mint:#F0FDF9;        /* mint accent block */
+  --pink:#FFF1F2;        /* warning warmth */
+  --good:#10B981;
+  --warn:#F59E0B;
+  --bad:#EF4444;
+  --display:'Space Grotesk',system-ui,sans-serif;
+  --body:'Inter',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{font-family:var(--body);background:var(--paper);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* ===== TOP NAV (sticky, all pages share this pattern) ===== */
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1280px;margin:0 auto;padding:.85rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.brand{display:flex;align-items:center;gap:.55rem;text-decoration:none;color:var(--navy);font-family:var(--display);font-weight:700;font-size:1.02rem;letter-spacing:-.01em}
+.brand-mark{width:22px;height:22px;background:var(--navy);position:relative;flex-shrink:0}
+.brand-mark::before,.brand-mark::after{content:"";position:absolute;background:var(--teal)}
+.brand-mark::before{top:0;right:0;width:11px;height:11px}
+.brand-mark::after{bottom:0;left:0;width:11px;height:11px;background:var(--navy)}
+.brand-mark{box-shadow:inset 0 0 0 1px transparent}
+.nav-links{display:flex;align-items:center;gap:1.75rem;flex:1;justify-content:center}
+.nav-links a{color:var(--ink-2);text-decoration:none;font-size:.86rem;font-weight:500;transition:color .15s;position:relative}
+.nav-links a:hover{color:var(--navy)}
+.nav-links a.active{color:var(--navy);font-weight:600}
+.nav-links a.active::after{content:"";position:absolute;bottom:-.4rem;left:0;right:0;height:2px;background:var(--teal)}
+.nav-cta{display:inline-flex;align-items:center;gap:.4rem;background:var(--navy);color:#fff;padding:.55rem 1rem;border-radius:6px;text-decoration:none;font-size:.82rem;font-weight:600;transition:background .15s}
+.nav-cta:hover{background:var(--teal)}
+.nav-cta svg{width:14px;height:14px}
+@media(max-width:760px){.nav-links{display:none}}
+
+/* ===== SYNTHETIC DATA BANNER ===== */
+.disclaim{background:var(--warm);color:#7C2D12;text-align:center;padding:.5rem 1rem;font-size:.75rem;border-bottom:1px solid var(--warm-2);font-weight:500}
+.disclaim strong{color:#451A03;font-weight:700}
+
+/* ===== HERO ===== */
+.hero{background:var(--navy);color:#fff;padding:5rem 1.5rem 4rem;position:relative;overflow:hidden}
+.hero-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:7fr 5fr;gap:4rem;align-items:end;position:relative;z-index:1}
+.hero .kicker{display:inline-flex;align-items:center;gap:.5rem;color:var(--teal);font-family:var(--display);font-weight:600;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:1.5rem}
+.hero .kicker .px-dot{width:8px;height:8px;background:var(--teal);display:inline-block}
+.hero h1{font-family:var(--display);font-size:4.1rem;font-weight:700;line-height:1.02;letter-spacing:-.035em;margin-bottom:1.5rem}
+.hero h1 em{font-style:normal;color:var(--teal);position:relative}
+.hero .lede{font-size:1.18rem;line-height:1.55;opacity:.82;max-width:560px;font-weight:400}
+.hero .lede strong{font-weight:600;color:#fff;opacity:1}
+.hero-right{display:flex;flex-direction:column;gap:1.25rem;padding-bottom:.5rem}
+.hero-stat{padding:1.25rem 1.5rem;background:rgba(255,255,255,.04);border-left:3px solid var(--teal)}
+.hero-stat .v{font-family:var(--display);font-size:2.6rem;font-weight:700;letter-spacing:-.025em;line-height:1;color:#fff}
+.hero-stat .l{font-size:.82rem;opacity:.7;margin-top:.4rem;line-height:1.4}
+.hero::after{content:"";position:absolute;bottom:0;right:-5%;width:380px;height:380px;background:radial-gradient(circle,rgba(0,191,166,.12) 0%,transparent 70%);pointer-events:none}
+
+/* Pixel grid decoration in hero */
+.px-grid{position:absolute;top:2rem;right:2rem;display:grid;grid-template-columns:repeat(6,8px);gap:2px;opacity:.4}
+.px-grid span{width:8px;height:8px;background:var(--teal)}
+.px-grid span:nth-child(2),.px-grid span:nth-child(7),.px-grid span:nth-child(13),.px-grid span:nth-child(20),.px-grid span:nth-child(26),.px-grid span:nth-child(31){opacity:.35}
+.px-grid span:nth-child(3n){opacity:.6}
+
+/* ===== CHAPTER NAV ===== */
+.chapters{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:54px;z-index:50;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chapters-inner{max-width:1280px;margin:0 auto;padding:0 1.5rem;display:flex;gap:0;min-width:max-content}
+.ch-link{padding:1rem .25rem;margin-right:2rem;text-decoration:none;color:var(--ink-3);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;border-bottom:2px solid transparent;transition:all .15s;display:flex;align-items:center;gap:.6rem;white-space:nowrap;font-family:var(--display)}
+.ch-link .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:var(--paper-3);color:var(--ink-3);font-size:.7rem;font-family:var(--display);font-weight:700;transition:all .15s}
+.ch-link:hover{color:var(--navy)}
+.ch-link:hover .num{background:var(--teal-lt);color:var(--teal-2)}
+.ch-link.is-active{color:var(--navy);border-bottom-color:var(--teal)}
+.ch-link.is-active .num{background:var(--navy);color:#fff}
+
+/* ===== SECTION SCAFFOLD ===== */
+.sec{padding:6rem 1.5rem;scroll-margin-top:120px}
+.sec-inner{max-width:1280px;margin:0 auto}
+.sec-paper{background:var(--paper)}
+.sec-paper2{background:var(--paper-2)}
+.sec-mint{background:var(--mint)}
+.sec-warm{background:var(--warm)}
+.sec-navy{background:var(--navy);color:#fff}
+.sec-navy .sec-eyebrow{color:var(--teal)}
+.sec-navy .sec-h{color:#fff}
+.sec-navy .sec-lede{color:rgba(255,255,255,.78)}
+
+.sec-eyebrow{font-family:var(--display);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.18em;color:var(--teal-2);margin-bottom:1rem;display:inline-flex;align-items:center;gap:.6rem}
+.sec-eyebrow .px-dot{width:6px;height:6px;background:var(--teal-2);display:inline-block}
+.sec-h{font-family:var(--display);font-size:2.85rem;font-weight:700;letter-spacing:-.025em;line-height:1.1;color:var(--ink);max-width:900px;margin-bottom:1.25rem}
+.sec-lede{font-size:1.18rem;line-height:1.6;color:var(--ink-2);max-width:720px;margin-bottom:3rem}
+
+/* ===== CH 1 — THE QUESTION (asymmetric 2-col with big stat) ===== */
+.ask{display:grid;grid-template-columns:5fr 7fr;gap:5rem;align-items:start}
+.ask-q{position:sticky;top:140px}
+.ask-q .q-mark{font-family:var(--display);font-size:8rem;font-weight:700;line-height:.8;color:var(--teal);margin-bottom:1rem;letter-spacing:-.05em}
+.ask-q h3{font-family:var(--display);font-size:1.7rem;font-weight:600;line-height:1.2;letter-spacing:-.015em;color:var(--ink);max-width:380px}
+.ask-a{display:flex;flex-direction:column;gap:2.5rem}
+.ask-a p{font-size:1.05rem;line-height:1.7;color:var(--ink-2);max-width:580px}
+.ask-a p strong{color:var(--ink);font-weight:600}
+.ask-pull{padding:1.75rem 2rem;background:#fff;border-left:4px solid var(--teal);font-family:var(--display);font-size:1.4rem;font-weight:500;line-height:1.35;color:var(--ink);letter-spacing:-.015em}
+.ask-pull .attrib{display:block;font-family:var(--body);font-size:.85rem;font-weight:500;color:var(--ink-3);margin-top:.75rem;letter-spacing:0}
+
+/* ===== CH 2 — THE BUILD (timeline) ===== */
+.phases{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:1rem}
+.ph{padding:1.75rem 1.25rem;border-right:1px solid var(--line);position:relative}
+.ph:last-child{border-right:none}
+.ph .ph-n{font-family:var(--display);font-size:.72rem;font-weight:700;letter-spacing:.15em;color:var(--teal-2);margin-bottom:.85rem;display:flex;align-items:center;gap:.4rem}
+.ph .ph-n::before{content:"";display:block;width:18px;height:2px;background:var(--teal)}
+.ph h4{font-family:var(--display);font-size:1.05rem;font-weight:600;line-height:1.25;color:var(--ink);margin-bottom:.6rem;letter-spacing:-.01em}
+.ph p{font-size:.85rem;color:var(--ink-3);line-height:1.55}
+.ph .px-ic{width:18px;height:18px;margin-bottom:.8rem;display:block}
+
+.tech-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:2.5rem}
+.tag{background:var(--paper);border:1px solid var(--line);padding:.4rem .75rem;font-size:.78rem;font-weight:500;color:var(--ink-2);font-family:var(--display);letter-spacing:.01em}
+.tag strong{color:var(--navy)}
+
+/* ===== CH 3 — THE FINDINGS (oversized stat treatment, Asana-style) ===== */
+.findings-row{display:grid;grid-template-columns:1fr;gap:0;margin-top:1rem;border-top:1px solid var(--line)}
+.finding{padding:3.5rem 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:120px 1fr 2fr;gap:3rem;align-items:start}
+.finding .f-num{font-family:var(--display);font-size:4rem;font-weight:700;color:var(--teal);line-height:.9;letter-spacing:-.04em}
+.finding .f-num::before{content:"";display:block;width:24px;height:3px;background:var(--teal);margin-bottom:1rem}
+.finding .f-headline{font-family:var(--display);font-size:1.9rem;font-weight:700;line-height:1.15;letter-spacing:-.02em;color:var(--ink)}
+.finding .f-body p{font-size:1rem;line-height:1.7;color:var(--ink-2);margin-bottom:1rem}
+.finding .f-tag{display:inline-flex;align-items:center;gap:.4rem;background:var(--teal-lt);color:var(--teal-2);padding:.3rem .65rem;font-size:.7rem;font-weight:700;font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem}
+.finding .f-tag.t-red{background:var(--pink);color:#9F1239}
+.finding .f-tag.t-amber{background:#FEF3C7;color:#92400E}
+.finding .f-tag.t-good{background:var(--teal-lt);color:var(--teal-2)}
+.finding .f-stat-inline{font-family:var(--display);font-size:2rem;font-weight:700;color:var(--ink);margin-top:1rem;letter-spacing:-.015em;line-height:1}
+.finding .f-stat-inline span{font-family:var(--body);font-size:.85rem;font-weight:500;color:var(--ink-3);margin-left:.5rem;letter-spacing:0}
+
+/* ===== CH 4 — THE MONEY (full-bleed mint, oversized aggregate) ===== */
+.money-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.money-headline{font-family:var(--display);font-size:7rem;font-weight:700;line-height:.92;letter-spacing:-.045em;color:var(--navy)}
+.money-headline span{color:var(--teal-2);font-size:5rem;display:block;margin-top:.3rem}
+.money-cap{font-family:var(--display);font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.15em;color:var(--ink-3);margin-top:1.5rem;max-width:340px}
+.money-table{background:#fff;padding:2rem;border-left:4px solid var(--teal)}
+.money-table h4{font-family:var(--display);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin-bottom:1rem}
+.money-line{display:flex;justify-content:space-between;align-items:baseline;padding:.85rem 0;border-bottom:1px solid var(--line)}
+.money-line:last-of-type{border-bottom:none}
+.money-line .ml-lbl{font-size:.95rem;color:var(--ink-2);max-width:280px;line-height:1.4}
+.money-line .ml-v{font-family:var(--display);font-size:1.25rem;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.money-line.total{border-top:3px solid var(--navy);margin-top:.5rem;padding-top:1.25rem;border-bottom:none}
+.money-line.total .ml-lbl{font-weight:700;color:var(--ink)}
+.money-line.total .ml-v{color:var(--teal-2);font-size:1.6rem}
+
+/* ===== CH 5 — DELIVERABLES (3 portal cards) ===== */
+.portals{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:1rem}
+.portal{background:var(--paper);border:1px solid var(--line);padding:2.25rem;text-decoration:none;color:var(--ink);transition:all .2s;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.portal:hover{border-color:var(--teal);transform:translateY(-3px);box-shadow:0 12px 24px rgba(10,37,64,.08)}
+.portal::after{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--teal);transform:scaleX(0);transform-origin:left;transition:transform .25s ease-out}
+.portal:hover::after{transform:scaleX(1)}
+.portal .p-px{width:32px;height:32px;margin-bottom:1.25rem;display:block}
+.portal .p-tag{font-family:var(--display);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--teal-2);margin-bottom:.6rem}
+.portal h3{font-family:var(--display);font-size:1.45rem;font-weight:700;line-height:1.2;letter-spacing:-.02em;margin-bottom:.85rem;color:var(--ink)}
+.portal p{font-size:.92rem;color:var(--ink-2);line-height:1.6;flex:1;margin-bottom:1.5rem}
+.portal .p-cta{font-family:var(--display);font-size:.85rem;font-weight:700;color:var(--navy);display:inline-flex;align-items:center;gap:.5rem;text-transform:uppercase;letter-spacing:.08em}
+.portal .p-cta svg{width:14px;height:14px;transition:transform .2s}
+.portal:hover .p-cta{color:var(--teal-2)}
+.portal:hover .p-cta svg{transform:translateX(4px)}
+
+/* ===== ABOUT (full-bleed navy) ===== */
+.about-grid{display:grid;grid-template-columns:5fr 7fr;gap:5rem;align-items:start}
+.about-grid h2{font-family:var(--display);font-size:3rem;font-weight:700;line-height:1.05;letter-spacing:-.025em;color:#fff;margin-bottom:1rem}
+.about-grid h2 em{font-style:normal;color:var(--teal)}
+.about-body p{font-size:1.05rem;line-height:1.75;color:rgba(255,255,255,.82);margin-bottom:1.25rem;max-width:580px}
+.about-body p strong{color:#fff;font-weight:600}
+.about-cta{display:flex;gap:.85rem;flex-wrap:wrap;margin-top:2rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.5rem;font-family:var(--display);font-size:.88rem;font-weight:600;text-decoration:none;transition:all .15s;letter-spacing:.01em}
+.btn-teal{background:var(--teal);color:var(--navy)}
+.btn-teal:hover{background:#fff;color:var(--navy)}
+.btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.btn svg{width:15px;height:15px}
+
+/* ===== FOOTER ===== */
+.foot{background:#000814;color:rgba(255,255,255,.5);padding:2.5rem 1.5rem;font-size:.82rem}
+.foot-inner{max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.foot a{color:var(--teal);text-decoration:none}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:980px){
+  .hero h1{font-size:2.6rem}
+  .hero-inner{grid-template-columns:1fr;gap:2.5rem}
+  .sec-h{font-size:2rem}
+  .sec{padding:4rem 1.5rem}
+  .ask,.about-grid,.money-grid{grid-template-columns:1fr;gap:2rem}
+  .ask-q{position:static}
+  .ask-q .q-mark{font-size:5rem}
+  .phases{grid-template-columns:repeat(2,1fr)}
+  .ph{border-right:1px solid var(--line)}
+  .ph:nth-child(2n){border-right:none}
+  .finding{grid-template-columns:1fr;gap:1rem;padding:2.5rem 0}
+  .finding .f-num{font-size:3rem}
+  .money-headline{font-size:4rem}
+  .money-headline span{font-size:3rem}
+  .portals{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ DISCLAIMER + NAV ============ -->
+<div class="disclaim"><strong>Portfolio simulation:</strong> figures below come from synthetic data modelled on DarDoc&rsquo;s operating context &mdash; built to demonstrate the analytics stack, not to report real DarDoc performance.</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="brand-mark"></span>The DarDoc Brief</a>
+    <div class="nav-links">
+      <a href="#question">The Question</a>
+      <a href="#build">The Build</a>
+      <a href="#findings">Findings</a>
+      <a href="#money">The Upside</a>
+      <a href="#open">Open it</a>
+    </div>
+    <a class="nav-cta" href="https://github.com/SUWAANsilveroak/dardoc-brief" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.9.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.69-3.87-1.54-3.87-1.54-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.25 3.34.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .3.21.66.79.55 4.57-1.52 7.86-5.83 7.86-10.9C23.5 5.65 18.35.5 12 .5Z"/></svg>
+      View on GitHub
+    </a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="px-grid" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="hero-inner">
+    <div>
+      <div class="kicker"><span class="px-dot"></span> An independent four-week brief</div>
+      <h1>I went looking for where DarDoc&rsquo;s marketplace <em>leaks money</em>.</h1>
+      <p class="lede">Six phases of work. A complete operations analytics stack &mdash; data, SQL, models, dashboards &mdash; built solo, end-to-end, in one git repository. Run on synthetic data modelled on DarDoc, the system surfaced <strong>~AED 780K of recoverable annual revenue</strong> through three concrete actions. <strong>Zero hires required.</strong></p>
+    </div>
+    <div class="hero-right">
+      <div class="hero-stat">
+        <div class="v">AED 780K</div>
+        <div class="l">Annual upside identified across three levers</div>
+      </div>
+      <div class="hero-stat">
+        <div class="v">~24%</div>
+        <div class="l">Revenue uplift vs the modelled AED 3.31M baseline</div>
+      </div>
+      <div class="hero-stat">
+        <div class="v">0 hires</div>
+        <div class="l">Pure re-allocation and retention &mdash; no new spend</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHAPTER NAV ============ -->
+<div class="chapters">
+  <div class="chapters-inner">
+    <a class="ch-link" href="#question"><span class="num">01</span> The Question</a>
+    <a class="ch-link" href="#build"><span class="num">02</span> What I Built</a>
+    <a class="ch-link" href="#findings"><span class="num">03</span> The Findings</a>
+    <a class="ch-link" href="#money"><span class="num">04</span> The Upside</a>
+    <a class="ch-link" href="#open"><span class="num">05</span> Open it</a>
+    <a class="ch-link" href="#about"><span class="num">06</span> About Me</a>
+  </div>
+</div>
+
+<!-- ============ CH 1 — THE QUESTION ============ -->
+<section class="sec sec-paper" id="question">
+  <div class="sec-inner">
+    <div class="sec-eyebrow"><span class="px-dot"></span> Chapter 01 &mdash; The Question</div>
+    <h2 class="sec-h">If you handed me a read-only login to DarDoc&rsquo;s production database tomorrow, what would I do with it?</h2>
+    <p class="sec-lede">That&rsquo;s the question I set out to answer for myself. I couldn&rsquo;t get the real data &mdash; so I built a careful simulation of how DarDoc operates, and then I ran on it the exact analyses I&rsquo;d run on the real thing.</p>
+
+    <div class="ask">
+      <div class="ask-q">
+        <div class="q-mark">?</div>
+        <h3>What is DarDoc actually doing on the ground?</h3>
+      </div>
+      <div class="ask-a">
+        <p>DarDoc is a <strong>two-sided marketplace</strong>: roughly 200 qualified nurses across five specializations matched to about 2,000 customers booking ten home-visit services across Dubai, Abu Dhabi and Sharjah. Demand is Dubai-heavy. Ramadan compresses non-urgent bookings. Winter is the peak.</p>
+        <p>From the outside that sounds simple. It isn&rsquo;t. The CEO needs to know four things every week, and none of them are obvious from a transaction report:</p>
+        <p><strong>Is the marketplace actually growing?</strong> &mdash; revenue and retention, not just bookings.<br>
+        <strong>Is supply matching demand?</strong> &mdash; where are nurses idle, where are services starved?<br>
+        <strong>Where will demand be in 90 days?</strong> &mdash; forecast, seasonality, supply attrition.<br>
+        <strong>Who is about to churn, and how much revenue walks out with them?</strong></p>
+
+        <div class="ask-pull">
+          &ldquo;A booking report tells you what happened yesterday. An operations stack tells you which lever to pull tomorrow.&rdquo;
+          <span class="attrib">&mdash; the principle behind everything below</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CH 2 — THE BUILD ============ -->
+<section class="sec sec-paper2" id="build">
+  <div class="sec-inner">
+    <div class="sec-eyebrow"><span class="px-dot"></span> Chapter 02 &mdash; What I Built</div>
+    <h2 class="sec-h">A complete stack &mdash; data, SQL, models, dashboards &mdash; in six phases.</h2>
+    <p class="sec-lede">Each phase shipped a working artifact before the next began. Every script is idempotent and reproducible from one repo with a fixed random seed.</p>
+
+    <div class="phases">
+      <div class="ph">
+        <svg class="px-ic" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="2" width="3" height="3" fill="#0A2540"/><rect x="6" y="2" width="3" height="3" fill="#0A2540"/><rect x="10" y="2" width="3" height="3" fill="#0A2540"/>
+          <rect x="2" y="7" width="3" height="3" fill="#00BFA6"/><rect x="6" y="7" width="3" height="3" fill="#00BFA6"/><rect x="10" y="7" width="3" height="3" fill="#0A2540"/>
+          <rect x="2" y="12" width="3" height="3" fill="#0A2540"/><rect x="6" y="12" width="3" height="3" fill="#0A2540"/><rect x="10" y="12" width="3" height="3" fill="#00BFA6"/>
+        </svg>
+        <div class="ph-n">Phase 00</div>
+        <h4>Scaffolding</h4>
+        <p>PostgreSQL <code>dardoc_ops</code> schema. SQLAlchemy 2.0 engine with <code>search_path</code> pinned. Reproducible env.</p>
+      </div>
+
+      <div class="ph">
+        <svg class="px-ic" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="1" y="2" width="2" height="12" fill="#0A2540"/>
+          <rect x="4" y="6" width="2" height="8" fill="#00BFA6"/>
+          <rect x="7" y="9" width="2" height="5" fill="#0A2540"/>
+          <rect x="10" y="4" width="2" height="10" fill="#00BFA6"/>
+          <rect x="13" y="7" width="2" height="7" fill="#0A2540"/>
+        </svg>
+        <div class="ph-n">Phase 01</div>
+        <h4>Data, modelled</h4>
+        <p>12,282 bookings, 200 nurses, 2,000 customers. Faker + NumPy with UAE-specific constants. Seed = 42.</p>
+      </div>
+
+      <div class="ph">
+        <svg class="px-ic" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="2" width="12" height="2" fill="#0A2540"/>
+          <rect x="2" y="5" width="12" height="1" fill="#00BFA6"/>
+          <rect x="2" y="7" width="12" height="1" fill="#00BFA6"/>
+          <rect x="2" y="9" width="8" height="1" fill="#0A2540"/>
+          <rect x="2" y="11" width="12" height="1" fill="#00BFA6"/>
+          <rect x="2" y="13" width="6" height="1" fill="#0A2540"/>
+        </svg>
+        <div class="ph-n">Phase 02</div>
+        <h4>Analytics SQL</h4>
+        <p>Eight <code>CREATE OR REPLACE VIEW</code> layers: revenue, performance, utilisation, cohort, cancellation.</p>
+      </div>
+
+      <div class="ph">
+        <svg class="px-ic" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="2" width="4" height="4" fill="#00BFA6"/>
+          <rect x="10" y="2" width="4" height="4" fill="#0A2540"/>
+          <rect x="7" y="7" width="2" height="2" fill="#0A2540"/>
+          <rect x="2" y="10" width="4" height="4" fill="#0A2540"/>
+          <rect x="10" y="10" width="4" height="4" fill="#00BFA6"/>
+        </svg>
+        <div class="ph-n">Phase 03</div>
+        <h4>Allocation engine</h4>
+        <p>Seven supply/demand views. Rule-based classifier: <code>DEFICIT / BALANCED / SURPLUS / NO_DEMAND</code>.</p>
+      </div>
+
+      <div class="ph">
+        <svg class="px-ic" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="1" y="11" width="2" height="2" fill="#0A2540"/>
+          <rect x="4" y="8" width="2" height="5" fill="#0A2540"/>
+          <rect x="7" y="5" width="2" height="8" fill="#00BFA6"/>
+          <rect x="10" y="3" width="2" height="10" fill="#00BFA6"/>
+          <rect x="13" y="6" width="2" height="7" fill="#0A2540"/>
+        </svg>
+        <div class="ph-n">Phase 04</div>
+        <h4>Forecast + Churn</h4>
+        <p>Seasonal-linear demand forecast. RFM churn scoring. Nurse attrition projection. No sklearn.</p>
+      </div>
+
+      <div class="ph">
+        <svg class="px-ic" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="1" y="2" width="14" height="2" fill="#0A2540"/>
+          <rect x="1" y="5" width="6" height="9" fill="#00BFA6"/>
+          <rect x="8" y="5" width="7" height="4" fill="#0A2540"/>
+          <rect x="8" y="10" width="3" height="4" fill="#00BFA6"/>
+          <rect x="12" y="10" width="3" height="4" fill="#0A2540"/>
+        </svg>
+        <div class="ph-n">Phase 05</div>
+        <h4>Dashboards</h4>
+        <p>One-screen CEO dashboard, ten-section analyst report, full case study. Static HTML, no build step.</p>
+      </div>
+    </div>
+
+    <div class="tech-tags">
+      <span class="tag"><strong>PostgreSQL 18.3</strong></span>
+      <span class="tag"><strong>SQLAlchemy 2.0</strong></span>
+      <span class="tag"><strong>NumPy</strong> &middot; polyfit forecast</span>
+      <span class="tag"><strong>pandas</strong> &middot; RFM scoring</span>
+      <span class="tag"><strong>Chart.js 4.4</strong></span>
+      <span class="tag"><strong>Faker</strong> &middot; UAE constants</span>
+      <span class="tag"><strong>~3,000 LOC</strong></span>
+      <span class="tag"><strong>0 external services</strong></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CH 3 — FINDINGS ============ -->
+<section class="sec sec-paper" id="findings">
+  <div class="sec-inner">
+    <div class="sec-eyebrow"><span class="px-dot"></span> Chapter 03 &mdash; The Findings</div>
+    <h2 class="sec-h">Three findings move the needle. The rest is noise.</h2>
+    <p class="sec-lede">When the stack ran end-to-end on the modelled data, three signals were loud enough to act on this week. Each one is a re-allocation play, not a new spend.</p>
+
+    <div class="findings-row">
+      <article class="finding">
+        <div class="f-num">01</div>
+        <div>
+          <span class="f-tag t-red">Acute &middot; act this week</span>
+          <h3 class="f-headline">Sharjah Physiotherapy is running hot.</h3>
+        </div>
+        <div class="f-body">
+          <p>One Physiotherapy nurse in Sharjah is currently handling <strong>16 bookings/month</strong> against a healthy threshold of 12. Meanwhile, Dubai has 14 Physio nurses sitting at 4.5 bookings each &mdash; the most oversupplied slot in the entire network.</p>
+          <p>This is the only DEFICIT in the system. It closes the moment one nurse moves emirate.</p>
+          <div class="f-stat-inline">1 redeploy <span>fixes the only deficit in the network</span></div>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="f-num">02</div>
+        <div>
+          <span class="f-tag t-amber">Strategic &middot; revenue at risk</span>
+          <h3 class="f-headline">28.4% of customers are scoring high-risk on churn.</h3>
+        </div>
+        <div class="f-body">
+          <p>The RFM model flagged <strong>563 customers</strong> in the high-risk segment, carrying <strong>AED 424K of lifetime value</strong>. At current run-rate that&rsquo;s <strong>AED 153K/month</strong> of revenue actively walking out of the marketplace.</p>
+          <p>This isn&rsquo;t a model output to admire &mdash; it&rsquo;s a ready-made target list for a save campaign.</p>
+          <div class="f-stat-inline">AED 153K <span>per month at stake on this cohort</span></div>
+        </div>
+      </article>
+
+      <article class="finding">
+        <div class="f-num">03</div>
+        <div>
+          <span class="f-tag t-good">Opportunity &middot; portfolio gap</span>
+          <h3 class="f-headline">18 Critical Care nurses have no matching service.</h3>
+        </div>
+        <div class="f-body">
+          <p>The service catalog doesn&rsquo;t include a Critical Care home visit. So 18 of your most expensive, most credentialed nurses are currently being deployed as substitute General Nursing &mdash; a misuse of skill and a missed revenue ceiling.</p>
+          <p>This isn&rsquo;t a staffing problem. It&rsquo;s a product problem. Launching the service activates the cohort.</p>
+          <div class="f-stat-inline">+AED 270K <span>per year addressable from this single launch</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CH 4 — THE MONEY ============ -->
+<section class="sec sec-mint" id="money">
+  <div class="sec-inner">
+    <div class="sec-eyebrow"><span class="px-dot"></span> Chapter 04 &mdash; The Upside</div>
+    <h2 class="sec-h">Three actions. Zero hires. Roughly a quarter of current revenue back on the table.</h2>
+    <p class="sec-lede">Conservative annualised estimates from the modelled data. Every lever below is re-allocation or retention &mdash; nothing here requires new acquisition spend.</p>
+
+    <div class="money-grid">
+      <div>
+        <div class="money-headline">AED 780K<span>~24% uplift</span></div>
+        <div class="money-cap">Annual upside vs the modelled AED 3.31M completed-revenue baseline.</div>
+      </div>
+
+      <div class="money-table">
+        <h4>How the AED 780K splits</h4>
+        <div class="money-line">
+          <div class="ml-lbl">Launch &ldquo;Critical Care Home Visit&rdquo; &mdash; activates 18 idle nurses</div>
+          <div class="ml-v">~270K</div>
+        </div>
+        <div class="money-line">
+          <div class="ml-lbl">Churn save campaign &mdash; retain 20% of the high-risk cohort</div>
+          <div class="ml-v">~367K</div>
+        </div>
+        <div class="money-line">
+          <div class="ml-lbl">Close Sharjah&rsquo;s 2.4-point cancellation gap to Dubai</div>
+          <div class="ml-v">~144K</div>
+        </div>
+        <div class="money-line total">
+          <div class="ml-lbl">Annualised upside</div>
+          <div class="ml-v">&asymp; AED 780K</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CH 5 — OPEN IT ============ -->
+<section class="sec sec-paper" id="open">
+  <div class="sec-inner">
+    <div class="sec-eyebrow"><span class="px-dot"></span> Chapter 05 &mdash; Open it</div>
+    <h2 class="sec-h">Three deliverables. One click each. No login.</h2>
+    <p class="sec-lede">Every dashboard below is static HTML &mdash; designed to be opened, scanned, and acted on. The case study reads like a consulting deck. The CEO dashboard reads in 90 seconds.</p>
+
+    <div class="portals">
+      <a class="portal" href="dashboards/ceo_dashboard.html">
+        <svg class="p-px" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="1" y="1" width="6" height="6" fill="#00BFA6"/>
+          <rect x="9" y="1" width="6" height="6" fill="#0A2540"/>
+          <rect x="1" y="9" width="6" height="6" fill="#0A2540"/>
+          <rect x="9" y="9" width="6" height="6" fill="#00BFA6"/>
+        </svg>
+        <div class="p-tag">For daily use</div>
+        <h3>CEO Dashboard</h3>
+        <p>One-screen executive view. Seven KPIs with green/amber/red status. Four active alerts. Emirate snapshot. Built to be opened with morning coffee.</p>
+        <span class="p-cta">Open dashboard
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 3l5 5-5 5V3z"/></svg>
+        </span>
+      </a>
+
+      <a class="portal" href="dashboards/dardoc_report.html">
+        <svg class="p-px" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="2" width="12" height="1" fill="#0A2540"/>
+          <rect x="2" y="4" width="8" height="1" fill="#00BFA6"/>
+          <rect x="2" y="6" width="12" height="1" fill="#0A2540"/>
+          <rect x="2" y="8" width="6" height="1" fill="#00BFA6"/>
+          <rect x="2" y="10" width="12" height="1" fill="#0A2540"/>
+          <rect x="2" y="12" width="9" height="1" fill="#00BFA6"/>
+          <rect x="2" y="14" width="7" height="1" fill="#0A2540"/>
+        </svg>
+        <div class="p-tag">For the ops team</div>
+        <h3>Analyst Report</h3>
+        <p>Ten chart sections: revenue trends, nurse performance, cohort retention, allocation gaps, forecast, churn segments. Drill-down depth for ops review.</p>
+        <span class="p-cta">Open report
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 3l5 5-5 5V3z"/></svg>
+        </span>
+      </a>
+
+      <a class="portal" href="dashboards/case_study.html">
+        <svg class="p-px" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="3" y="1" width="10" height="14" fill="#0A2540"/>
+          <rect x="5" y="3" width="6" height="1" fill="#00BFA6"/>
+          <rect x="5" y="5" width="6" height="1" fill="#FFF"/>
+          <rect x="5" y="7" width="4" height="1" fill="#FFF"/>
+          <rect x="5" y="9" width="6" height="1" fill="#FFF"/>
+          <rect x="5" y="11" width="6" height="1" fill="#FFF"/>
+          <rect x="5" y="13" width="3" height="1" fill="#00BFA6"/>
+        </svg>
+        <div class="p-tag">For investors &amp; CEO</div>
+        <h3>Full Case Study</h3>
+        <p>Consulting-style writeup: business context, methodology, every finding ranked by cost and impact, business impact table, technical stack, limitations &amp; next steps.</p>
+        <span class="p-cta">Read case study
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 3l5 5-5 5V3z"/></svg>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CH 6 — ABOUT ============ -->
+<section class="sec sec-navy" id="about">
+  <div class="sec-inner">
+    <div class="sec-eyebrow"><span class="px-dot"></span> Chapter 06 &mdash; Why I built this</div>
+    <div class="about-grid">
+      <div>
+        <h2>I built this for <em>you</em> to evaluate &mdash; not as a portfolio piece, as a working sample of the first 60 days.</h2>
+      </div>
+      <div class="about-body">
+        <p>I&rsquo;m <strong>Shubham Damai</strong>. A CV says &ldquo;data engineer.&rdquo; A repo says everything else &mdash; how I scope problems, how I shape data when there isn&rsquo;t any, where I draw the line between engineering and product judgment.</p>
+        <p>The data underneath this brief is synthetic. The schema, the SQL, the models, the dashboards, the recommendations &mdash; those are real, and they&rsquo;re the same artifacts I&rsquo;d ship in week eight on the real database.</p>
+        <p>If any of the numbers above are interesting on your live data, I&rsquo;d like to talk about what running this on the production system would look like. The whole repo is public &mdash; read the code first, then call me.</p>
+        <div class="about-cta">
+          <a class="btn btn-teal" href="mailto:damaishubham14@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M3 5h18v14H3z"/><path d="M3 5l9 7 9-7"/></svg>
+            damaishubham14@gmail.com
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/SUWAANsilveroak/dardoc-brief" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.9.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.69-3.87-1.54-3.87-1.54-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.25 3.34.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .3.21.66.79.55 4.57-1.52 7.86-5.83 7.86-10.9C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            github.com/SUWAANsilveroak/dardoc-brief
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <div>Shubham Damai &middot; Independent operations analytics brief &middot; All numbers deterministic from seed=42 synthetic data</div>
+    <div><a href="dashboards/case_study.html">Read the full methodology &rarr;</a></div>
+  </div>
+</footer>
+
+<script>
+// Highlight chapter nav as user scrolls
+(function(){
+  const links = document.querySelectorAll('.ch-link');
+  const sections = ['question','build','findings','money','open','about'].map(id => document.getElementById(id));
+  const setActive = (idx) => {
+    links.forEach((l,i) => l.classList.toggle('is-active', i===idx));
+  };
+  const onScroll = () => {
+    const y = window.scrollY + 200;
+    let idx = -1;
+    sections.forEach((s,i) => { if(s && s.offsetTop <= y) idx = i; });
+    setActive(idx);
+  };
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+
+</body>
+</html>

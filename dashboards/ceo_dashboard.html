@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarDoc CEO Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* === SITE NAV (shared) === */
+.site-nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid #E2E8F0;font-family:'Inter',system-ui,sans-serif}
+.site-nav-inner{max-width:1400px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.site-brand{display:flex;align-items:center;gap:.55rem;text-decoration:none;color:#0A2540;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;letter-spacing:-.01em}
+.site-brand-mark{width:20px;height:20px;background:#0A2540;position:relative;flex-shrink:0}
+.site-brand-mark::before{content:"";position:absolute;top:0;right:0;width:10px;height:10px;background:#00BFA6}
+.site-brand-mark::after{content:"";position:absolute;bottom:0;left:0;width:10px;height:10px;background:#00BFA6}
+.site-nav-links{display:flex;align-items:center;gap:1.5rem;flex:1;justify-content:center}
+.site-nav-links a{color:#334155;text-decoration:none;font-size:.84rem;font-weight:500;position:relative;padding:.2rem 0}
+.site-nav-links a:hover{color:#0A2540}
+.site-nav-links a.is-active{color:#0A2540;font-weight:600}
+.site-nav-links a.is-active::after{content:"";position:absolute;bottom:-.55rem;left:0;right:0;height:2px;background:#00BFA6}
+.site-nav-cta{display:inline-flex;align-items:center;gap:.4rem;background:#0A2540;color:#fff;padding:.5rem .95rem;border-radius:6px;text-decoration:none;font-size:.8rem;font-weight:600;font-family:'Space Grotesk',sans-serif}
+.site-nav-cta:hover{background:#00BFA6}
+.site-nav-cta svg{width:13px;height:13px}
+@media(max-width:760px){.site-nav-links{display:none}}
+
+/* === CONFIG VARIABLES — adjust for brand === */
+:root{
+  --bg:#F0F4F8;--card:#FFFFFF;--border:#E2E8F0;
+  --text:#1A202C;--muted:#718096;
+  --accent:#0D9488;
+  --good:#059669;--good-bg:#ECFDF5;--good-bdr:#6EE7B7;
+  --warn:#D97706;--warn-bg:#FFFBEB;--warn-bdr:#FCD34D;
+  --bad:#DC2626; --bad-bg:#FEF2F2; --bad-bdr:#FCA5A5;
+  --purple:#7C3AED;--purple-bg:#F5F3FF;--purple-bdr:#C4B5FD;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+
+/* Header */
+.hdr{background:var(--accent);color:#fff;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.hdr-left h1{font-size:1.15rem;font-weight:700;letter-spacing:-.01em}
+.hdr-left p{font-size:.75rem;opacity:.8;margin-top:.15rem}
+.hdr-right{display:flex;align-items:center;gap:1rem;font-size:.78rem;opacity:.9}
+.ts{font-variant-numeric:tabular-nums}
+.refresh-btn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;padding:.3rem .8rem;border-radius:6px;cursor:pointer;font-size:.78rem;transition:background .15s}
+.refresh-btn:hover{background:rgba(255,255,255,.3)}
+
+/* Layout */
+.wrap{max-width:1400px;margin:0 auto;padding:1.25rem 1.5rem}
+.sec-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:1.25rem 0 .65rem}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1rem}
+.kpi-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.25rem}
+.g2{display:grid;grid-template-columns:3fr 2fr;gap:1.25rem;margin-bottom:1.25rem}
+.g1{margin-bottom:1.25rem}
+
+/* KPI Tile */
+.kpi{background:var(--card);border-radius:var(--radius);padding:1.1rem 1.25rem;box-shadow:var(--shadow);border-top:3px solid transparent;position:relative}
+.kpi.green{border-color:var(--good)}
+.kpi.amber{border-color:var(--warn)}
+.kpi.red  {border-color:var(--bad)}
+.kpi .lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.3rem}
+.kpi .val{font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text);line-height:1.1}
+.kpi .val.big{font-size:2.2rem}
+.kpi .sub{font-size:.75rem;color:var(--muted);margin-top:.3rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.kpi .target{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+.delta{display:inline-flex;align-items:center;gap:.2rem;font-weight:600;font-size:.8rem;padding:.1rem .35rem;border-radius:4px}
+.delta.up{color:var(--good);background:var(--good-bg)}
+.delta.dn{color:var(--bad); background:var(--bad-bg)}
+.delta.fl{color:var(--warn);background:var(--warn-bg)}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.status-dot.green{background:var(--good)}
+.status-dot.amber{background:var(--warn)}
+.status-dot.red  {background:var(--bad)}
+.spark{height:36px;margin-top:.5rem}
+
+/* Card */
+.card{background:var(--card);border-radius:var(--radius);padding:1.25rem;box-shadow:var(--shadow)}
+.card h2{font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:2px solid #F1F5F9}
+.ch{position:relative;height:220px}
+
+/* Alerts */
+.alert-list{display:flex;flex-direction:column;gap:.75rem}
+.al{border-radius:8px;padding:.9rem 1rem;border-left:3px solid}
+.al.red   {border-color:var(--bad);   background:var(--bad-bg)}
+.al.amber {border-color:var(--warn);  background:var(--warn-bg)}
+.al.purple{border-color:var(--purple);background:var(--purple-bg)}
+.al .at{font-weight:700;font-size:.82rem;display:flex;align-items:center;gap:.4rem}
+.al .ai{font-size:.78rem;color:var(--muted);margin-top:.3rem}
+.al .aa{font-size:.78rem;font-weight:600;color:var(--text);margin-top:.4rem}
+.sev-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sev-dot.red   {background:var(--bad)}
+.sev-dot.amber {background:var(--warn)}
+.sev-dot.purple{background:var(--purple)}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{background:#F8FAFC;text-align:left;padding:.55rem .75rem;font-weight:600;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td{padding:.55rem .75rem;border-bottom:1px solid #F1F5F9;font-variant-numeric:tabular-nums}
+tr:hover td{background:#FAFBFC}
+
+/* Footer */
+.ft{text-align:center;padding:1.5rem;font-size:.72rem;color:var(--muted);border-top:1px solid var(--border);margin-top:.5rem}
+
+@media(max-width:900px){.kpi-grid{grid-template-columns:1fr 1fr}.kpi-grid-3{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+.synth-banner{background:#FEF3C7;color:#92400E;text-align:center;padding:.45rem 1rem;font-size:.72rem;border-bottom:1px solid #FCD34D}
+.synth-banner strong{color:#78350F}
+.synth-banner a{color:#78350F;text-decoration:underline}
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav-inner">
+    <a class="site-brand" href="../index.html"><span class="site-brand-mark"></span>The DarDoc Brief</a>
+    <div class="site-nav-links">
+      <a href="../index.html">Overview</a>
+      <a href="ceo_dashboard.html" class="is-active">CEO Dashboard</a>
+      <a href="dardoc_report.html">Analyst Report</a>
+      <a href="case_study.html">Case Study</a>
+    </div>
+    <a class="site-nav-cta" href="https://github.com/SUWAANsilveroak/dardoc-brief" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.9.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.69-3.87-1.54-3.87-1.54-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.25 3.34.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .3.21.66.79.55 4.57-1.52 7.86-5.83 7.86-10.9C23.5 5.65 18.35.5 12 .5Z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+<div class="synth-banner"><strong>Portfolio simulation:</strong> figures are produced from synthetic data modelled on DarDoc&rsquo;s operating context.</div>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <h1>DarDoc &mdash; CEO Dashboard</h1>
+    <p>UAE Healthtech Marketplace &nbsp;|&nbsp; Home Nursing &amp; Allied Health</p>
+  </div>
+  <div class="hdr-right">
+    <span>Data period: <strong id="dataPeriod"></strong></span>
+    <span>Last updated: <strong class="ts" id="lastUpdated"></strong></span>
+    <button class="refresh-btn" onclick="window.location.reload()">&#8635; Refresh</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="sec-label">Business Health &mdash; Executive View</div>
+  <div class="kpi-grid" id="kpiRow1"></div>
+  <div class="kpi-grid-3" id="kpiRow2"></div>
+
+  <div class="g2">
+    <div class="card">
+      <h2>Revenue Trend &mdash; Actual (12 Months) + Q2 Forecast (Dashed)</h2>
+      <div class="ch"><canvas id="cTrend"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Priority Alerts &mdash; Action Required</h2>
+      <div class="alert-list" id="alertList"></div>
+    </div>
+  </div>
+
+  <div class="g1">
+    <div class="card">
+      <h2>Emirate Snapshot &mdash; Current Month Performance</h2>
+      <table id="tEmirate"></table>
+    </div>
+  </div>
+</div>
+<div class="ft">DarDoc CEO Dashboard &nbsp;| Executive Reporting &nbsp;|&nbsp; Powered by DarDoc Analytics Pipeline</div>
+
+<script>
+const D = {"revenue": {"current": 255995, "prior": 233890, "mom_pct": 9.5, "status": "green", "sparkline": [298931, 246844, 251117, 255066, 285906, 319250, 299060, 335027, 308756, 216854, 233890, 255995], "months": ["2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01"]}, "completion": {"value": 68.2, "target": 70.0, "status": "amber"}, "cancellation": {"value": 16.3, "target": 14.0, "noshow": 5.6, "status": "amber"}, "utilization": {"fleet_avg": 30.3, "target": 35.0, "status": "amber", "by_emirate": [{"emirate": "Sharjah", "avg_util": 32.7, "nurse_count": 22}, {"emirate": "Dubai", "avg_util": 30.1, "nurse_count": 104}, {"emirate": "Abu Dhabi", "avg_util": 29.7, "nurse_count": 43}]}, "churn": {"high_risk_pct": 28.4, "high_risk_count": 563, "total_customers": 1983, "monthly_revenue_at_risk": 153470, "status": "amber"}, "forecast": {"total_3m": 745347, "monthly_avg": 248449, "mom_pct": -2.9, "status": "amber", "all_months": ["2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01", "2026-07-01"], "hist_revenue": [298931, 246844, 251117, 255066, 285906, 319250, 299060, 335027, 308756, 216854, 233890, 255995, null, null, null], "fcast_revenue": [null, null, null, null, null, null, null, null, null, null, null, 255995, 280332, 231153, 233862]}, "supply": {"deficit_count": 1, "no_demand_count": 3, "surplus_count": 7, "deficit_rows": [{"emirate": "Sharjah", "specialization": "Physiotherapy", "bookings_per_nurse_pm": 16.0, "nurse_supply": 1}], "status": "red"}, "emirate_table": [{"emirate": "Dubai", "bookings": 561, "completed": 385, "revenue": 155834.0, "comp_pct": 68.6}, {"emirate": "Abu Dhabi", "bookings": 233, "completed": 164, "revenue": 66622.5, "comp_pct": 70.4}, {"emirate": "Sharjah", "bookings": 136, "completed": 81, "revenue": 33538.5, "comp_pct": 59.6}], "alerts": [{"severity": "red", "title": "Sharjah Physiotherapy - Staffing Deficit", "insight": "16.0 bookings/nurse/month with only 1 nurse(s). Threshold: 12.", "action": "Redeploy surplus nurses from Dubai Physiotherapy (14 nurses, 4.5 bpm) immediately."}, {"severity": "amber", "title": "28.4% of Customers at High Churn Risk", "insight": "AED 153,470/month at risk across 563 customers (RFM-scored).", "action": "Launch win-back campaign targeting high-LTV lapsed customers (recency > 90 days)."}, {"severity": "purple", "title": "18 Nurses in Unmatched Specializations", "insight": "3 specialization-emirate slots show NO_DEMAND \u2014 all Critical Care nurses.", "action": "Add Critical Care Home Visit to service portfolio or cross-train to General Nursing."}, {"severity": "amber", "title": "Summer Demand Dip Forecast", "insight": "Q2 2026 monthly average AED 248,449 vs current AED 255,995 (-2.9%).", "action": "Consider promotional packages in Jun\u2013Jul to offset seasonal slowdown."}], "meta": {"generated_at": "12 May 2026 00:24", "data_period": "May 2025 - Apr 2026"}};
+
+// Meta
+document.getElementById('lastUpdated').textContent = D.meta.generated_at;
+document.getElementById('dataPeriod').textContent  = D.meta.data_period;
+
+const STATUS_ICON = {green:'&#x2B24;', amber:'&#x2B24;', red:'&#x2B24;'};
+
+function fAED(n){ return 'AED ' + Math.round(n).toLocaleString(); }
+function fM(s){ if(!s)return''; const d=new Date(s+'T00:00:00'); return d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}); }
+function deltaHtml(pct){
+  const cls = pct > 0 ? 'up' : pct < -0.1 ? 'dn' : 'fl';
+  const arr = pct > 0 ? '&#x25B2;' : pct < -0.1 ? '&#x25BC;' : '&#x25B6;';
+  return `<span class="delta ${cls}">${arr} ${Math.abs(pct).toFixed(1)}%</span>`;
+}
+
+// ── KPI Row 1 (4 tiles) ─────────────────────────────────────────────────
+(()=>{
+  const r = D.revenue, c = D.completion, x = D.cancellation, u = D.utilization;
+  const tiles = [
+    {
+      lbl: 'Monthly Revenue (Apr 2026)',
+      val: fAED(r.current),
+      big: true,
+      sub: `${deltaHtml(r.mom_pct)} vs prior month`,
+      target: `Target: growth vs AED ${r.prior.toLocaleString()} prior`,
+      status: r.status,
+    },
+    {
+      lbl: 'Booking Completion Rate',
+      val: c.value.toFixed(1) + '%',
+      sub: `<span class="status-dot ${c.status}"></span> Target &ge;70%`,
+      target: 'Last 3-month average',
+      status: c.status,
+    },
+    {
+      lbl: 'Cancellation Rate',
+      val: x.value.toFixed(1) + '%',
+      sub: `<span class="status-dot ${x.status}"></span> Target &le;14% &nbsp;|&nbsp; No-show: ${x.noshow.toFixed(1)}%`,
+      target: 'Last 3-month average',
+      status: x.status,
+    },
+    {
+      lbl: 'Fleet Nurse Utilization',
+      val: u.fleet_avg.toFixed(1) + '%',
+      sub: `<span class="status-dot ${u.status}"></span> Target &ge;35%`,
+      target: 'Avg across all active nurses',
+      status: u.status,
+    },
+  ];
+  const el = document.getElementById('kpiRow1');
+  tiles.forEach(t=>{
+    el.innerHTML += `<div class="kpi ${t.status}">
+      <div class="lbl">${t.lbl}</div>
+      <div class="val${t.big?' big':''}">${t.val}</div>
+      <div class="sub">${t.sub}</div>
+      <div class="target">${t.target}</div>
+    </div>`;
+  });
+})();
+
+// ── KPI Row 2 (3 tiles) ─────────────────────────────────────────────────
+(()=>{
+  const ch = D.churn, f = D.forecast, s = D.supply;
+  const tiles = [
+    {
+      lbl: 'High Churn Risk Customers',
+      val: ch.high_risk_pct + '%',
+      sub: `<span class="status-dot ${ch.status}"></span> ${ch.high_risk_count.toLocaleString()} of ${ch.total_customers.toLocaleString()} customers`,
+      target: `AED ${ch.monthly_revenue_at_risk.toLocaleString()}/month at stake &nbsp;|&nbsp; Target &lt;25%`,
+      status: ch.status,
+    },
+    {
+      lbl: 'Q2 2026 Revenue Forecast',
+      val: fAED(f.total_3m),
+      sub: `${deltaHtml(f.mom_pct)} vs current run rate`,
+      target: `Monthly avg AED ${f.monthly_avg.toLocaleString()} &nbsp;|&nbsp; May–Jul 2026`,
+      status: f.status,
+    },
+    {
+      lbl: 'Supply Deficit Slots',
+      val: s.deficit_count === 0 ? 'None' : s.deficit_count + ' Deficit',
+      sub: `<span class="status-dot ${s.status}"></span> ${s.surplus_count} surplus &nbsp;|&nbsp; ${s.no_demand_count} no-demand`,
+      target: 'Emirate &times; Specialization gaps (target: 0 deficits)',
+      status: s.status,
+    },
+  ];
+  const el = document.getElementById('kpiRow2');
+  tiles.forEach(t=>{
+    el.innerHTML += `<div class="kpi ${t.status}">
+      <div class="lbl">${t.lbl}</div>
+      <div class="val">${t.val}</div>
+      <div class="sub">${t.sub}</div>
+      <div class="target">${t.target}</div>
+    </div>`;
+  });
+})();
+
+// ── Revenue Trend Chart (actual + forecast) ──────────────────────────────
+(()=>{
+  const f = D.forecast;
+  new Chart(document.getElementById('cTrend'), {
+    type: 'line',
+    data: {
+      labels: f.all_months.map(fM),
+      datasets: [
+        {
+          label: 'Actual Revenue',
+          data: f.hist_revenue,
+          borderColor: '#0D9488',
+          backgroundColor: 'rgba(13,148,136,.08)',
+          fill: true,
+          tension: .35,
+          pointRadius: 3,
+          spanGaps: false,
+        },
+        {
+          label: 'Forecast',
+          data: f.fcast_revenue,
+          borderColor: '#F59E0B',
+          backgroundColor: 'rgba(245,158,11,.06)',
+          fill: true,
+          tension: .35,
+          borderDash: [6, 4],
+          pointRadius: 3,
+          spanGaps: false,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'top' } },
+      scales: {
+        y: { ticks: { callback: v => 'AED ' + (v/1000).toFixed(0) + 'K' } },
+        x: { grid: { display: false } },
+      },
+    },
+  });
+})();
+
+// ── Alert List ──────────────────────────────────────────────────────────
+(()=>{
+  const el = document.getElementById('alertList');
+  if (!D.alerts.length) {
+    el.innerHTML = '<div style="text-align:center;padding:2rem;color:#64748B;font-size:.82rem">&#10003; No critical alerts at this time</div>';
+    return;
+  }
+  D.alerts.forEach(a=>{
+    el.innerHTML += `<div class="al ${a.severity}">
+      <div class="at"><span class="sev-dot ${a.severity}"></span>${a.title}</div>
+      <div class="ai">${a.insight}</div>
+      <div class="aa">&#x25B6; ${a.action}</div>
+    </div>`;
+  });
+})();
+
+// ── Emirate Table ───────────────────────────────────────────────────────
+(()=>{
+  const rows = D.emirate_table;
+  const t = document.getElementById('tEmirate');
+  t.innerHTML = '<thead><tr><th>Emirate</th><th>Bookings (Month)</th><th>Completed</th><th>Revenue (AED)</th><th>Completion Rate</th><th>Status</th></tr></thead>';
+  const tb = document.createElement('tbody');
+  rows.forEach(r => {
+    const pct = r.comp_pct;
+    const st  = pct >= 70 ? 'green' : pct >= 65 ? 'amber' : 'red';
+    const stLabel = pct >= 70 ? '&#x25CF; On Target' : pct >= 65 ? '&#x25CF; Watch' : '&#x25CF; Below Target';
+    const stStyle = pct >= 70 ? 'color:#059669' : pct >= 65 ? 'color:#D97706' : 'color:#DC2626';
+    tb.innerHTML += `<tr>
+      <td><strong>${r.emirate}</strong></td>
+      <td>${r.bookings.toLocaleString()}</td>
+      <td>${r.completed.toLocaleString()}</td>
+      <td>${Math.round(r.revenue).toLocaleString()}</td>
+      <td>${r.comp_pct}%</td>
+      <td style="${stStyle};font-weight:600;font-size:.78rem">${stLabel}</td>
+    </tr>`;
+  });
+  t.appendChild(tb);
+})();
+</script>
+</body>
+</html>

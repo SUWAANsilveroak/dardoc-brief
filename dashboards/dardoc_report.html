@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarDoc Operations Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+.site-nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid #E2E8F0;font-family:'Inter',system-ui,sans-serif}
+.site-nav-inner{max-width:1400px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.site-brand{display:flex;align-items:center;gap:.55rem;text-decoration:none;color:#0A2540;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;letter-spacing:-.01em}
+.site-brand-mark{width:20px;height:20px;background:#0A2540;position:relative;flex-shrink:0}
+.site-brand-mark::before{content:"";position:absolute;top:0;right:0;width:10px;height:10px;background:#00BFA6}
+.site-brand-mark::after{content:"";position:absolute;bottom:0;left:0;width:10px;height:10px;background:#00BFA6}
+.site-nav-links{display:flex;align-items:center;gap:1.5rem;flex:1;justify-content:center}
+.site-nav-links a{color:#334155;text-decoration:none;font-size:.84rem;font-weight:500;position:relative;padding:.2rem 0}
+.site-nav-links a:hover{color:#0A2540}
+.site-nav-links a.is-active{color:#0A2540;font-weight:600}
+.site-nav-links a.is-active::after{content:"";position:absolute;bottom:-.55rem;left:0;right:0;height:2px;background:#00BFA6}
+.site-nav-cta{display:inline-flex;align-items:center;gap:.4rem;background:#0A2540;color:#fff;padding:.5rem .95rem;border-radius:6px;text-decoration:none;font-size:.8rem;font-weight:600;font-family:'Space Grotesk',sans-serif}
+.site-nav-cta:hover{background:#00BFA6}
+.site-nav-cta svg{width:13px;height:13px}
+@media(max-width:760px){.site-nav-links{display:none}}
+
+:root{--p:#0D9488;--a:#F59E0B;--r:#EF4444;--v:#8B5CF6;--g:#10B981;--dark:#1E293B;--muted:#64748B;--bg:#F1F5F9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--dark);font-size:14px}
+.hdr{background:var(--p);color:#fff;padding:1.75rem 2.5rem}
+.hdr h1{font-size:1.6rem;font-weight:700;letter-spacing:-0.02em}
+.hdr p{opacity:.8;margin-top:.25rem;font-size:.85rem}
+.wrap{max-width:1400px;margin:0 auto;padding:1.5rem 2rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.g1{margin-bottom:1.5rem}
+.card{background:#fff;border-radius:10px;padding:1.5rem;box-shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05)}
+.card h2{font-size:.9rem;font-weight:600;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:2px solid var(--p);color:var(--dark)}
+.kpi{background:#fff;border-radius:10px;padding:1.25rem;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.kpi .lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.kpi .val{font-size:1.9rem;font-weight:700;color:var(--p);margin:.2rem 0}
+.kpi .sub{font-size:.78rem;color:var(--muted)}
+.sec{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--p);font-weight:700;margin:1.5rem 0 .75rem}
+.ch{position:relative;height:270px}
+.ch-sm{position:relative;height:220px}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{background:#F8FAFC;text-align:left;padding:.55rem .8rem;font-weight:600;color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td{padding:.55rem .8rem;border-bottom:1px solid #F1F5F9}
+tr:hover td{background:#FAFBFC}
+.badge{display:inline-block;padding:.2rem .55rem;border-radius:999px;font-size:.68rem;font-weight:700}
+.bd{background:#FEE2E2;color:#DC2626}.bs{background:#FEF3C7;color:#B45309}
+.bb{background:#D1FAE5;color:#059669}.bv{background:#EDE9FE;color:#7C3AED}.bn{background:#FEE2E2;color:#DC2626}
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem}
+.rc{border-radius:8px;padding:1rem 1.25rem;border-left:4px solid}
+.rc-d{border-color:#EF4444;background:#FFF5F5}.rc-s{border-color:#F59E0B;background:#FFFBEB}
+.rc-v{border-color:#8B5CF6;background:#F5F3FF}
+.rc .rt{font-weight:700;font-size:.82rem}.rc .rb{font-size:.78rem;color:var(--muted);margin-top:.3rem}
+.hmap td{text-align:center;font-size:.78rem}.hmap th{text-align:center}
+.ft{text-align:center;padding:2rem;font-size:.75rem;color:var(--muted);border-top:1px solid #E2E8F0;margin-top:1rem}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+.synth-banner{background:#FEF3C7;color:#92400E;text-align:center;padding:.45rem 1rem;font-size:.72rem;border-bottom:1px solid #FCD34D}
+.synth-banner strong{color:#78350F}
+.synth-banner a{color:#78350F;text-decoration:underline}
+</style>
+</head>
+<body>
+<nav class="site-nav">
+  <div class="site-nav-inner">
+    <a class="site-brand" href="../index.html"><span class="site-brand-mark"></span>The DarDoc Brief</a>
+    <div class="site-nav-links">
+      <a href="../index.html">Overview</a>
+      <a href="ceo_dashboard.html">CEO Dashboard</a>
+      <a href="dardoc_report.html" class="is-active">Analyst Report</a>
+      <a href="case_study.html">Case Study</a>
+    </div>
+    <a class="site-nav-cta" href="https://github.com/SUWAANsilveroak/dardoc-brief" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.9.57.1.78-.25.78-.55 0-.27-.01-1-.02-1.96-3.2.69-3.87-1.54-3.87-1.54-.52-1.32-1.27-1.67-1.27-1.67-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.75 2.68 1.25 3.34.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .3.21.66.79.55 4.57-1.52 7.86-5.83 7.86-10.9C23.5 5.65 18.35.5 12 .5Z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+<div class="synth-banner"><strong>Portfolio simulation:</strong> figures are produced from synthetic data modelled on DarDoc&rsquo;s operating context.</div>
+<div class="hdr">
+  <h1>DarDoc Operations Analysis</h1>
+  <p>Nurse Allocation &amp; Revenue Intelligence &nbsp;|&nbsp; UAE Healthtech Marketplace &nbsp;|&nbsp; May 2025 - Apr 2026 (12 months)</p>
+</div>
+<div class="wrap">
+  <div class="sec">Executive Summary</div>
+  <div class="g4" id="kpi"></div>
+  <div class="g2">
+    <div class="card"><h2>Monthly Revenue by Emirate (AED)</h2><div class="ch"><canvas id="cRev"></canvas></div></div>
+    <div class="card"><h2>Revenue by Service Type (AED, All-Time)</h2><div class="ch"><canvas id="cSvc"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h2>Nurse Utilization Distribution</h2><div class="ch-sm"><canvas id="cUtil"></canvas></div></div>
+    <div class="card"><h2>Top 10 Nurses by Revenue</h2><table id="tNurse"></table></div>
+  </div>
+  <div class="g1"><div class="card"><h2>Demand-Supply Gap Analysis (Last 3 Months Average)</h2><table id="tGap"></table></div></div>
+  <div class="g2">
+    <div class="card"><h2>Customer Segments by Booking Frequency</h2><div class="ch-sm"><canvas id="cSeg"></canvas></div></div>
+    <div class="card"><h2>Cancellation Reasons Breakdown</h2><div class="ch-sm"><canvas id="cCancel"></canvas></div></div>
+  </div>
+  <div class="g1"><div class="card"><h2>Cohort Retention (% of Cohort Still Active)</h2><div style="overflow-x:auto"><table class="hmap" id="tCohort"></table></div></div></div>
+  <div class="g2">
+    <div class="card"><h2>Day-of-Week Performance</h2><div class="ch"><canvas id="cDow"></canvas></div></div>
+    <div class="card"><h2>Time-Slot Performance</h2><div class="ch"><canvas id="cSlot"></canvas></div></div>
+  </div>
+  <div class="g1"><div class="card"><h2>Allocation Recommendations</h2><div class="rg" id="recs"></div></div></div>
+
+  <div class="sec">Phase 4 &mdash; Forecasting &amp; Churn Outlook </div>
+  <div class="g4" id="kpi4"></div>
+  <div class="g2">
+    <div class="card"><h2>Q2 2026 Revenue Forecast by Emirate (AED)</h2><div class="ch"><canvas id="cFcast"></canvas></div></div>
+    <div class="card">
+      <h2>28% of Customers at High Churn Risk &mdash; AED 153K/Month at Stake</h2>
+      <div class="ch-sm"><canvas id="cChurn"></canvas></div>
+      <div id="churnKpis" style="display:flex;gap:1rem;margin-top:1rem;flex-wrap:wrap"></div>
+    </div>
+  </div>
+  <div class="g1"><div class="card"><h2>Nurse Supply Stable for Next 3 Months &mdash; 8 Projected Departures</h2><div class="ch-sm"><canvas id="cSupply"></canvas></div></div></div>
+</div>
+<div class="ft">DarDoc Portfolio Analysis &nbsp;| 4 Analytics Pipeline &nbsp;|&nbsp; May 2026</div>
+
+<script>
+const D = {"kpis": {"total_bookings": 12282, "completed": 8352, "revenue_aed": 3306699, "cancel_rate": 16.1, "customers": 1983, "nurses_used": 169}, "monthly_revenue": {"months": ["2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01"], "dubai": [186164.0, 152846.0, 163431.5, 157550.0, 183192.5, 198283.5, 170940.0, 206012.5, 187036.0, 125937.5, 139621.0, 155834.0], "abudhabi": [71976.5, 56968.5, 55735.0, 60413.5, 63236.5, 78790.5, 80609.5, 81375.5, 72264.5, 59350.5, 59833.5, 66622.5], "sharjah": [40791.0, 37029.5, 31951.0, 37103.0, 39477.0, 42176.5, 47510.5, 47639.5, 49456.0, 31566.0, 34435.5, 33538.5]}, "service_revenue": {"names": ["Home Nursing - Standard", "Home Nursing - Overnight", "IV Drip Therapy", "IV Drip Therapy - Premium", "Blood Test at Home", "Full Lab Panel", "Physiotherapy - Standard", "Physiotherapy - Extended", "Doctor Home Visit", "Pediatric Nursing"], "values": [793065.0, 653220.0, 498414.0, 297877.5, 257040.0, 242252.5, 208703.0, 143089.0, 142940.0, 70098.0]}, "cancel_reasons": {"labels": ["Emergency hospitalization", "No response from patient", "Cost concern", "Duplicate booking", "Patient recovered", "Rescheduled to later date", "No nurse available"], "values": [295, 294, 293, 279, 274, 274, 265]}, "segments": {"labels": ["Occasional (2-5)", "Repeat (6+)", "One-Time", "No Booking"], "values": [1044, 844, 95, 17]}, "gap": [{"emirate": "Abu Dhabi", "specialization": "Critical Care", "avg_monthly_demand": 0.0, "avg_monthly_revenue_aed": 0.0, "nurse_supply": 3, "avg_years_exp": 7.3, "bookings_per_nurse_pm": 0.0, "allocation_status": "NO_DEMAND"}, {"emirate": "Abu Dhabi", "specialization": "General Nursing", "avg_monthly_demand": 110.0, "avg_monthly_revenue_aed": 41822.0, "nurse_supply": 20, "avg_years_exp": 8.7, "bookings_per_nurse_pm": 5.5, "allocation_status": "BALANCED"}, {"emirate": "Abu Dhabi", "specialization": "IV Therapy", "avg_monthly_demand": 40.7, "avg_monthly_revenue_aed": 12794.0, "nurse_supply": 10, "avg_years_exp": 8.5, "bookings_per_nurse_pm": 4.1, "allocation_status": "SURPLUS"}, {"emirate": "Abu Dhabi", "specialization": "Pediatric", "avg_monthly_demand": 3.7, "avg_monthly_revenue_aed": 959.0, "nurse_supply": 7, "avg_years_exp": 6.6, "bookings_per_nurse_pm": 0.5, "allocation_status": "SURPLUS"}, {"emirate": "Abu Dhabi", "specialization": "Physiotherapy", "avg_monthly_demand": 23.0, "avg_monthly_revenue_aed": 6361.0, "nurse_supply": 3, "avg_years_exp": 5.3, "bookings_per_nurse_pm": 7.7, "allocation_status": "BALANCED"}, {"emirate": "Dubai", "specialization": "Critical Care", "avg_monthly_demand": 0.0, "avg_monthly_revenue_aed": 0.0, "nurse_supply": 11, "avg_years_exp": 8.5, "bookings_per_nurse_pm": 0.0, "allocation_status": "NO_DEMAND"}, {"emirate": "Dubai", "specialization": "General Nursing", "avg_monthly_demand": 250.7, "avg_monthly_revenue_aed": 88988.0, "nurse_supply": 43, "avg_years_exp": 7.3, "bookings_per_nurse_pm": 5.8, "allocation_status": "BALANCED"}, {"emirate": "Dubai", "specialization": "IV Therapy", "avg_monthly_demand": 101.7, "avg_monthly_revenue_aed": 32779.0, "nurse_supply": 22, "avg_years_exp": 8.1, "bookings_per_nurse_pm": 4.6, "allocation_status": "SURPLUS"}, {"emirate": "Dubai", "specialization": "Pediatric", "avg_monthly_demand": 5.3, "avg_monthly_revenue_aed": 1911.0, "nurse_supply": 14, "avg_years_exp": 6.6, "bookings_per_nurse_pm": 0.4, "allocation_status": "SURPLUS"}, {"emirate": "Dubai", "specialization": "Physiotherapy", "avg_monthly_demand": 62.3, "avg_monthly_revenue_aed": 16787.0, "nurse_supply": 14, "avg_years_exp": 8.5, "bookings_per_nurse_pm": 4.5, "allocation_status": "SURPLUS"}, {"emirate": "Sharjah", "specialization": "Critical Care", "avg_monthly_demand": 0.0, "avg_monthly_revenue_aed": 0.0, "nurse_supply": 4, "avg_years_exp": 10.8, "bookings_per_nurse_pm": 0.0, "allocation_status": "NO_DEMAND"}, {"emirate": "Sharjah", "specialization": "General Nursing", "avg_monthly_demand": 54.7, "avg_monthly_revenue_aed": 19918.0, "nurse_supply": 6, "avg_years_exp": 8.0, "bookings_per_nurse_pm": 9.1, "allocation_status": "BALANCED"}, {"emirate": "Sharjah", "specialization": "IV Therapy", "avg_monthly_demand": 24.0, "avg_monthly_revenue_aed": 8055.0, "nurse_supply": 6, "avg_years_exp": 8.2, "bookings_per_nurse_pm": 4.0, "allocation_status": "SURPLUS"}, {"emirate": "Sharjah", "specialization": "Pediatric", "avg_monthly_demand": 2.0, "avg_monthly_revenue_aed": 784.0, "nurse_supply": 5, "avg_years_exp": 6.4, "bookings_per_nurse_pm": 0.4, "allocation_status": "SURPLUS"}, {"emirate": "Sharjah", "specialization": "Physiotherapy", "avg_monthly_demand": 16.0, "avg_monthly_revenue_aed": 4423.0, "nurse_supply": 1, "avg_years_exp": 7.0, "bookings_per_nurse_pm": 16.0, "allocation_status": "DEFICIT"}], "dow": {"labels": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "completion": [69.3, 70.4, 66.0, 65.7, 68.7, 66.8, 69.4], "no_show": [5.4, 4.6, 6.7, 6.2, 6.2, 5.6, 5.5], "cancel": [16.2, 15.1, 16.9, 16.2, 15.8, 16.9, 15.4], "total": [1618, 1699, 1702, 1816, 2054, 1872, 1521]}, "timeslot": {"labels": ["afternoon (12-17)", "evening (17-22)", "morning (8-12)"], "completion": [68.0, 68.2, 67.9], "no_show": [5.5, 6.3, 5.5], "cancel": [15.9, 16.4, 15.9], "total": [4785, 3997, 3500]}, "cohort": [{"cohort": "2025-05-01", "m0": 100.0, "m1": 35.0, "m2": 37.8, "m3": 35.3, "m4": 38.9, "m5": 41.4, "m6": 41.7}, {"cohort": "2025-06-01", "m0": 100.0, "m1": 27.8, "m2": 34.4, "m3": 36.4, "m4": 33.2, "m5": 34.1, "m6": 39.8}, {"cohort": "2025-07-01", "m0": 100.0, "m1": 30.0, "m2": 31.2, "m3": 37.7, "m4": 35.6, "m5": 40.5, "m6": 35.6}, {"cohort": "2025-08-01", "m0": 100.0, "m1": 25.0, "m2": 26.0, "m3": 28.1, "m4": 30.2, "m5": 33.3, "m6": 26.6}, {"cohort": "2025-09-01", "m0": 100.0, "m1": 22.8, "m2": 29.4, "m3": 34.6, "m4": 26.5, "m5": 19.1, "m6": 26.5}, {"cohort": "2025-10-01", "m0": 100.0, "m1": 28.0, "m2": 32.8, "m3": 25.6, "m4": 23.2, "m5": 19.2, "m6": 22.4}, {"cohort": "2025-11-01", "m0": 100.0, "m1": 24.7, "m2": 25.8, "m3": 24.7, "m4": 30.3, "m5": 18.0, "m6": null}, {"cohort": "2025-12-01", "m0": 100.0, "m1": 30.6, "m2": 17.7, "m3": 25.8, "m4": 22.6, "m5": null, "m6": null}, {"cohort": "2026-01-01", "m0": 100.0, "m1": 23.7, "m2": 31.6, "m3": 31.6, "m4": null, "m5": null, "m6": null}, {"cohort": "2026-02-01", "m0": 100.0, "m1": 24.0, "m2": 8.0, "m3": null, "m4": null, "m5": null, "m6": null}, {"cohort": "2026-03-01", "m0": 100.0, "m1": 25.0, "m2": null, "m3": null, "m4": null, "m5": null, "m6": null}, {"cohort": "2026-04-01", "m0": 100.0, "m1": null, "m2": null, "m3": null, "m4": null, "m5": null, "m6": null}], "util_buckets": {"labels": ["10-20%", "20-30%", "30-40%", "40-50%"], "values": [9, 74, 78, 8]}, "top_nurses": [{"full_name": "Connor West", "emirate": "Dubai", "specialization": "Critical Care", "completed_bookings": 128, "revenue": 53072, "fulfillment_rate_pct": 83.1}, {"full_name": "David Alvarez", "emirate": "Abu Dhabi", "specialization": "Pediatric", "completed_bookings": 122, "revenue": 51620, "fulfillment_rate_pct": 83.6}, {"full_name": "David Wright", "emirate": "Abu Dhabi", "specialization": "IV Therapy", "completed_bookings": 122, "revenue": 50168, "fulfillment_rate_pct": 84.7}, {"full_name": "Sharon Cherry", "emirate": "Dubai", "specialization": "Critical Care", "completed_bookings": 120, "revenue": 47529, "fulfillment_rate_pct": 86.3}, {"full_name": "Marc Moore", "emirate": "Abu Dhabi", "specialization": "Pediatric", "completed_bookings": 116, "revenue": 47355, "fulfillment_rate_pct": 81.1}, {"full_name": "Jennifer Adkins", "emirate": "Sharjah", "specialization": "Critical Care", "completed_bookings": 123, "revenue": 47292, "fulfillment_rate_pct": 84.2}, {"full_name": "Rebecca Henderson", "emirate": "Abu Dhabi", "specialization": "Pediatric", "completed_bookings": 111, "revenue": 47281, "fulfillment_rate_pct": 82.8}, {"full_name": "Denise Jacobs", "emirate": "Dubai", "specialization": "General Nursing", "completed_bookings": 114, "revenue": 46931, "fulfillment_rate_pct": 81.4}, {"full_name": "Sandra Aguilar", "emirate": "Sharjah", "specialization": "IV Therapy", "completed_bookings": 108, "revenue": 46484, "fulfillment_rate_pct": 81.2}, {"full_name": "Nicole Herring", "emirate": "Dubai", "specialization": "IV Therapy", "completed_bookings": 106, "revenue": 44396, "fulfillment_rate_pct": 84.8}], "forecast": {"all_months": ["2025-05-01", "2025-06-01", "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01", "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01", "2026-07-01"], "fcast_months": ["2026-05-01", "2026-06-01", "2026-07-01"], "dubai_hist": [186164, 152846, 163431, 157550, 183192, 198283, 170940, 206012, 187036, 125937, 139621, 155834], "abudhabi_hist": [71976, 56968, 55735, 60413, 63236, 78790, 80609, 81375, 72264, 59350, 59833, 66622], "sharjah_hist": [40791, 37029, 31951, 37103, 39477, 42176, 47510, 47639, 49456, 31566, 34435, 33538], "dubai_fcast": [163190, 133788, 142839], "abudhabi_fcast": [76965, 60894, 59554], "sharjah_fcast": [40177, 36471, 31469], "total_3m_revenue": 745347, "total_3m_bookings": 2765, "monthly_avg_fcast": 248449}, "churn": {"segments": ["Low Risk", "Medium Risk", "High Risk"], "counts": [707, 713, 563], "revenue_at_risk_ltv": 424268, "monthly_revenue_at_risk": 153470, "high_risk_count": 563, "total_customers": 1983, "high_risk_pct": 28.4}, "supply": {"total_active": 169, "projected_3m": 161, "expected_departures": 8, "high_risk": 1, "medium_risk": 25, "emirates": ["Abu Dhabi", "Dubai", "Sharjah"], "current_by_em": [43, 104, 22], "projected_by_em": [41, 98, 21]}};
+const C = {p:'#0D9488',a:'#F59E0B',r:'#EF4444',v:'#8B5CF6',g:'#10B981',b:'#3B82F6',o:'#F97316'};
+const PIE = [C.p,C.a,C.r,C.v,C.g,C.b,C.o];
+
+function fM(s){if(!s)return'';const d=new Date(s+'T00:00:00');return d.toLocaleDateString('en-US',{month:'short',year:'2-digit'});}
+function fN(n){return n==null?'-':Number(n).toLocaleString();}
+
+// KPI
+(()=>{
+  const k=D.kpis;
+  const items=[
+    {l:'Total Revenue',    v:'AED '+k.revenue_aed.toLocaleString(),    s:'12-month completed bookings'},
+    {l:'Total Bookings',   v:k.total_bookings.toLocaleString(),         s:k.completed.toLocaleString()+' completed ('+Math.round(k.completed/k.total_bookings*100)+'%)'},
+    {l:'Unique Customers', v:k.customers.toLocaleString(),              s:'customers served in period'},
+    {l:'Cancellation Rate',v:k.cancel_rate+'%',                        s:'avg across all bookings'},
+  ];
+  const el=document.getElementById('kpi');
+  items.forEach(i=>{el.innerHTML+=`<div class="kpi"><div class="lbl">${i.l}</div><div class="val">${i.v}</div><div class="sub">${i.s}</div></div>`;});
+})();
+
+// Monthly revenue
+(()=>{
+  const d=D.monthly_revenue;
+  new Chart(document.getElementById('cRev'),{
+    type:'line',
+    data:{labels:d.months.map(fM),datasets:[
+      {label:'Dubai',    data:d.dubai,    borderColor:C.p,backgroundColor:C.p+'22',fill:true,tension:.3,pointRadius:2},
+      {label:'Abu Dhabi',data:d.abudhabi,borderColor:C.a,backgroundColor:C.a+'22',fill:true,tension:.3,pointRadius:2},
+      {label:'Sharjah',  data:d.sharjah, borderColor:C.r,backgroundColor:C.r+'22',fill:true,tension:.3,pointRadius:2},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top'}},
+      scales:{y:{ticks:{callback:v=>'AED '+(v/1000).toFixed(0)+'K'}}}}
+  });
+})();
+
+// Service revenue
+(()=>{
+  const d=D.service_revenue;
+  new Chart(document.getElementById('cSvc'),{
+    type:'bar',
+    data:{labels:d.names,datasets:[{label:'Revenue AED',data:d.values,backgroundColor:C.p+'CC',borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{callback:v=>'AED '+(v/1000).toFixed(0)+'K'}}}}
+  });
+})();
+
+// Util buckets
+(()=>{
+  const d=D.util_buckets;
+  new Chart(document.getElementById('cUtil'),{
+    type:'bar',
+    data:{labels:d.labels,datasets:[{label:'Nurses',data:d.values,backgroundColor:PIE,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      title:{display:true,text:'Avg Monthly Utilization — most nurses fall in 20-40% range',font:{size:11}}}}
+  });
+})();
+
+// Top nurses table
+(()=>{
+  const rows=D.top_nurses;
+  const t=document.getElementById('tNurse');
+  t.innerHTML=`<thead><tr><th>#</th><th>Name</th><th>Emirate</th><th>Specialization</th><th>Completed</th><th>Revenue (AED)</th><th>Fulfillment</th></tr></thead>`;
+  const tb=document.createElement('tbody');
+  rows.forEach((r,i)=>{
+    tb.innerHTML+=`<tr><td>${i+1}</td><td>${r.full_name}</td><td>${r.emirate}</td><td>${r.specialization}</td><td>${r.completed_bookings}</td><td>${fN(r.revenue)}</td><td>${r.fulfillment_rate_pct}%</td></tr>`;
+  });
+  t.appendChild(tb);
+})();
+
+// Gap table
+(()=>{
+  const rows=D.gap;
+  const t=document.getElementById('tGap');
+  t.innerHTML=`<thead><tr><th>Emirate</th><th>Specialization</th><th>Avg Monthly Demand</th><th>Nurse Supply</th><th>Bookings / Nurse / Month</th><th>Status</th></tr></thead>`;
+  const tb=document.createElement('tbody');
+  const bm={DEFICIT:'badge bd',SURPLUS:'badge bs',BALANCED:'badge bb',NO_DEMAND:'badge bv',NO_SUPPLY:'badge bn'};
+  rows.forEach(r=>{
+    tb.innerHTML+=`<tr><td>${r.emirate}</td><td>${r.specialization}</td><td>${fN(r.avg_monthly_demand)}</td><td>${fN(r.nurse_supply)}</td><td>${r.bookings_per_nurse_pm||'-'}</td><td><span class="${bm[r.allocation_status]||'badge'}">${r.allocation_status}</span></td></tr>`;
+  });
+  t.appendChild(tb);
+})();
+
+// Customer segments doughnut
+(()=>{
+  const d=D.segments;
+  new Chart(document.getElementById('cSeg'),{
+    type:'doughnut',
+    data:{labels:d.labels,datasets:[{data:d.values,backgroundColor:PIE}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right'}}}
+  });
+})();
+
+// Cancellation doughnut
+(()=>{
+  const d=D.cancel_reasons;
+  new Chart(document.getElementById('cCancel'),{
+    type:'doughnut',
+    data:{labels:d.labels,datasets:[{data:d.values,backgroundColor:PIE}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right'}}}
+  });
+})();
+
+// Cohort heatmap
+(()=>{
+  const rows=D.cohort;
+  if(!rows.length)return;
+  const cols=['m0','m1','m2','m3','m4','m5','m6'];
+  const t=document.getElementById('tCohort');
+  t.innerHTML='<thead><tr><th>Cohort</th>'+cols.map((c,i)=>`<th>Month ${i}</th>`).join('')+'</tr></thead>';
+  const tb=document.createElement('tbody');
+  rows.forEach(row=>{
+    let cells=`<td style="white-space:nowrap;font-weight:600">${fM(row.cohort)}</td>`;
+    cols.forEach(c=>{
+      const v=row[c];
+      if(v===null||v===undefined){cells+='<td></td>';return;}
+      const alpha=(v/100*0.65+0.08).toFixed(2);
+      const fg=v>55?'#fff':'#1E293B';
+      cells+=`<td style="background:rgba(13,148,136,${alpha});color:${fg};font-weight:600">${v}%</td>`;
+    });
+    tb.innerHTML+=`<tr>${cells}</tr>`;
+  });
+  t.appendChild(tb);
+})();
+
+// DOW chart
+(()=>{
+  const d=D.dow;
+  new Chart(document.getElementById('cDow'),{
+    type:'bar',
+    data:{labels:d.labels,datasets:[
+      {label:'Completion %',data:d.completion,backgroundColor:C.p+'CC',borderRadius:3},
+      {label:'No-Show %',   data:d.no_show,   backgroundColor:C.a+'CC',borderRadius:3},
+      {label:'Cancel %',    data:d.cancel,    backgroundColor:C.r+'88',borderRadius:3},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top'}},
+      scales:{y:{max:80,ticks:{callback:v=>v+'%'}}}}
+  });
+})();
+
+// Time slot chart
+(()=>{
+  const d=D.timeslot;
+  new Chart(document.getElementById('cSlot'),{
+    type:'bar',
+    data:{labels:d.labels,datasets:[
+      {label:'Completion %',data:d.completion,backgroundColor:C.p+'CC',borderRadius:3},
+      {label:'No-Show %',   data:d.no_show,   backgroundColor:C.a+'CC',borderRadius:3},
+      {label:'Cancel %',    data:d.cancel,    backgroundColor:C.r+'88',borderRadius:3},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top'}},
+      scales:{y:{max:80,ticks:{callback:v=>v+'%'}}}}
+  });
+})();
+
+// Recommendations
+(()=>{
+  const items=D.gap.filter(r=>['DEFICIT','NO_DEMAND','SURPLUS','NO_SUPPLY'].includes(r.allocation_status));
+  const el=document.getElementById('recs');
+  const cm={DEFICIT:'rc-d',SURPLUS:'rc-s',NO_DEMAND:'rc-v',NO_SUPPLY:'rc-d'};
+  const msg={
+    DEFICIT: r=>`${r.bookings_per_nurse_pm} bookings/nurse/month (threshold 12). Increase headcount or redeploy Physiotherapy nurses from Dubai surplus.`,
+    SURPLUS: r=>`${r.bookings_per_nurse_pm} bookings/nurse/month across ${r.nurse_supply} nurses. Consolidate or redeploy to deficit specializations.`,
+    NO_DEMAND: r=>`${r.nurse_supply} nurses have no matching service. Consider launching a Critical Care home-visit service or cross-training to General Nursing.`,
+    NO_SUPPLY: r=>`Demand exists with zero nurses. Urgent hire or redeploy.`,
+  };
+  items.forEach(r=>{
+    const cls=cm[r.allocation_status]||'rc-s';
+    const body=(msg[r.allocation_status]||msg.NO_DEMAND)(r);
+    el.innerHTML+=`<div class="rc ${cls}"><div class="rt">[${r.allocation_status}] ${r.emirate} — ${r.specialization}</div><div class="rb">${body}</div></div>`;
+  });
+})();
+
+// ── Phase 4 KPIs ────────────────────────────────────────────────────────────
+(()=>{
+  const f=D.forecast, ch=D.churn, su=D.supply;
+  const items=[
+    {l:'Q2 2026 Revenue Forecast', v:'AED '+f.total_3m_revenue.toLocaleString(), s:'May–Jul 2026 projected total'},
+    {l:'Monthly Churn Risk',       v:'AED '+ch.monthly_revenue_at_risk.toLocaleString()+'/mo', s:'from high-risk customer segment'},
+    {l:'High Risk Customers',      v:ch.high_risk_count.toLocaleString()+' ('+ch.high_risk_pct+'%)', s:'of '+ch.total_customers.toLocaleString()+' scored customers'},
+    {l:'Nurse Supply (3 Months)',  v:su.total_active+' → '+su.projected_3m, s:su.expected_departures+' projected departures'},
+  ];
+  const el=document.getElementById('kpi4');
+  items.forEach(i=>{el.innerHTML+=`<div class="kpi"><div class="lbl">${i.l}</div><div class="val">${i.v}</div><div class="sub">${i.s}</div></div>`;});
+})();
+
+// Forecast grouped bar
+(()=>{
+  const f=D.forecast;
+  new Chart(document.getElementById('cFcast'),{
+    type:'bar',
+    data:{
+      labels:f.fcast_months.map(fM),
+      datasets:[
+        {label:'Dubai',     data:f.dubai_fcast,    backgroundColor:C.p+'CC',borderRadius:4},
+        {label:'Abu Dhabi', data:f.abudhabi_fcast, backgroundColor:C.a+'CC',borderRadius:4},
+        {label:'Sharjah',   data:f.sharjah_fcast,  backgroundColor:C.r+'CC',borderRadius:4},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top'},
+        title:{display:true,text:'Seasonal index applied — summer dip expected in Jun/Jul',font:{size:11}}},
+      scales:{y:{ticks:{callback:v=>'AED '+(v/1000).toFixed(0)+'K'},stacked:false}}}
+  });
+})();
+
+// Churn donut
+(()=>{
+  const ch=D.churn;
+  new Chart(document.getElementById('cChurn'),{
+    type:'doughnut',
+    data:{labels:ch.segments,datasets:[{data:ch.counts,backgroundColor:[C.g,C.a,C.r]}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',
+      plugins:{legend:{position:'right'}}}
+  });
+  const el=document.getElementById('churnKpis');
+  [
+    {l:'Lifetime LTV at risk', v:'AED '+ch.revenue_at_risk_ltv.toLocaleString()},
+    {l:'Monthly run-rate at risk', v:'AED '+ch.monthly_revenue_at_risk.toLocaleString()+'/mo'},
+  ].forEach(i=>{
+    el.innerHTML+=`<div style="background:#FFF5F5;border-radius:8px;padding:.75rem 1rem;flex:1;min-width:150px"><div style="font-size:.68rem;color:#64748B;text-transform:uppercase;letter-spacing:.07em">${i.l}</div><div style="font-size:1.2rem;font-weight:700;color:#EF4444;margin-top:.2rem">${i.v}</div></div>`;
+  });
+})();
+
+// Nurse supply bar
+(()=>{
+  const s=D.supply;
+  new Chart(document.getElementById('cSupply'),{
+    type:'bar',
+    data:{
+      labels:s.emirates,
+      datasets:[
+        {label:'Current Nurses',     data:s.current_by_em,   backgroundColor:C.p+'CC',borderRadius:4},
+        {label:'Projected (3 Months)',data:s.projected_by_em,backgroundColor:C.g+'88',borderRadius:4,borderDash:[4,4]},
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top'},
+        title:{display:true,text:'Supply remains healthy — minimal attrition risk detected',font:{size:11}}},
+      scales:{y:{min:0,ticks:{stepSize:10}}}}
+  });
+})();
+</script>
+</body>
+</html>
