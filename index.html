@@ -198,11 +198,15 @@ body{font-family:var(--body);background:var(--paper);color:var(--ink);font-size:
 .foot a{color:var(--teal);text-decoration:none}
 
 /* ===== RESPONSIVE ===== */
+/* Tablet / small laptop */
 @media(max-width:980px){
+  .hero{padding:3.5rem 1.25rem 3rem}
   .hero h1{font-size:2.6rem}
-  .hero-inner{grid-template-columns:1fr;gap:2.5rem}
+  .hero-inner{grid-template-columns:1fr;gap:2.5rem;align-items:start}
+  .hero .lede{font-size:1.05rem}
   .sec-h{font-size:2rem}
-  .sec{padding:4rem 1.5rem}
+  .sec-lede{font-size:1.05rem}
+  .sec{padding:4rem 1.25rem}
   .ask,.about-grid,.money-grid{grid-template-columns:1fr;gap:2rem}
   .ask-q{position:static}
   .ask-q .q-mark{font-size:5rem}
@@ -211,9 +215,85 @@ body{font-family:var(--body);background:var(--paper);color:var(--ink);font-size:
   .ph:nth-child(2n){border-right:none}
   .finding{grid-template-columns:1fr;gap:1rem;padding:2.5rem 0}
   .finding .f-num{font-size:3rem}
+  .finding .f-headline{font-size:1.5rem}
   .money-headline{font-size:4rem}
   .money-headline span{font-size:3rem}
   .portals{grid-template-columns:1fr}
+  .about-grid h2{font-size:2.2rem}
+  .px-grid{display:none}   /* decorative only, hide on small viewports */
+}
+
+/* Phone — landscape & large portrait */
+@media(max-width:640px){
+  .nav-inner{padding:.7rem 1rem}
+  .brand{font-size:.92rem}
+  .nav-cta{padding:.45rem .8rem;font-size:.75rem}
+  .nav-cta svg{width:12px;height:12px}
+  .disclaim{font-size:.7rem;padding:.45rem .75rem;line-height:1.4}
+
+  .hero{padding:2.75rem 1.25rem 2.5rem}
+  .hero h1{font-size:1.9rem;letter-spacing:-.02em}
+  .hero .kicker{font-size:.7rem;margin-bottom:1rem}
+  .hero .lede{font-size:.98rem;line-height:1.55}
+  .hero-right{gap:.85rem}
+  .hero-stat{padding:.9rem 1rem}
+  .hero-stat .v{font-size:1.85rem}
+  .hero-stat .l{font-size:.74rem}
+
+  .chapters-inner{padding:0 1rem}
+  .ch-link{padding:.85rem .2rem;margin-right:1.25rem;font-size:.7rem}
+
+  .sec{padding:3rem 1.25rem}
+  .sec-eyebrow{font-size:.7rem;letter-spacing:.12em;margin-bottom:.75rem}
+  .sec-h{font-size:1.55rem;line-height:1.15}
+  .sec-lede{font-size:.95rem;margin-bottom:2rem}
+
+  .ask-q .q-mark{font-size:4rem}
+  .ask-q h3{font-size:1.3rem}
+  .ask-a p{font-size:.95rem}
+  .ask-pull{padding:1.25rem 1.35rem;font-size:1.1rem}
+
+  /* phases: single column on phone for readability */
+  .phases{grid-template-columns:1fr}
+  .ph{border-right:none;border-bottom:1px solid var(--line);padding:1.5rem 1rem}
+  .ph:last-child{border-bottom:none}
+  .tech-tags{gap:.4rem;margin-top:1.75rem}
+  .tag{font-size:.72rem;padding:.35rem .65rem}
+
+  .finding{padding:2rem 0;gap:.85rem}
+  .finding .f-num{font-size:2.4rem}
+  .finding .f-headline{font-size:1.25rem;line-height:1.2}
+  .finding .f-body p{font-size:.95rem}
+  .finding .f-stat-inline{font-size:1.55rem}
+
+  .money-headline{font-size:2.8rem}
+  .money-headline span{font-size:2rem}
+  .money-cap{font-size:.7rem;margin-top:1rem}
+  .money-table{padding:1.35rem}
+  .money-line{padding:.7rem 0}
+  .money-line .ml-lbl{font-size:.88rem}
+  .money-line .ml-v{font-size:1.05rem}
+  .money-line.total .ml-v{font-size:1.3rem}
+
+  .portal{padding:1.5rem 1.35rem}
+  .portal h3{font-size:1.2rem}
+  .portal p{font-size:.88rem}
+
+  .about-grid h2{font-size:1.7rem}
+  .about-body p{font-size:.95rem}
+  .about-cta{gap:.6rem}
+  .btn{padding:.7rem 1.15rem;font-size:.8rem;width:100%;justify-content:center}
+
+  .foot-inner{flex-direction:column;text-align:center;font-size:.75rem}
+}
+
+/* Very small phones (iPhone SE, etc.) */
+@media(max-width:380px){
+  .hero h1{font-size:1.65rem}
+  .sec-h{font-size:1.35rem}
+  .money-headline{font-size:2.3rem}
+  .money-headline span{font-size:1.7rem}
+  .finding .f-headline{font-size:1.15rem}
 }
 </style>
 </head>
